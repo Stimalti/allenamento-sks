@@ -2985,3 +2985,48 @@ Object.entries({'sm-panca':[[152.2,152.2],[80,180]], 'sm-incl':[[157.2,157.2],[5
     why: REEL + ' La presa a 45° divide il lavoro tra bicipite, brachiale e brachioradiale e spesso è più comoda per polsi e gomiti del curl a palmi in avanti. Nel video: 3 serie da 15.',
     err: ['Ruotare il polso durante la salita', 'Gomiti che vanno avanti', 'Slancio con la schiena']});
 })();
+
+/* ===== avambracci: dal reel di SHiv C «Forearms workout - barbell & dumbbells» (4 esercizi, in ginocchio con l'avambraccio sulla panca) ===== */
+(() => {
+  if (EX.some(e => e.id === 'w-wrist-bil')) return;
+  const REEL = 'Dal reel di SHiv C «Forearms workout - barbell & dumbbells».';
+  const FAM = 'Polsi e avambracci', fr0 = (EX.find(e => e.fam === FAM && e.famRe) || {}).famRe;
+  const H = [128, 168], T = 140, P = {t: T, h: H, th: 0, sh: -90, ft: 60};   /* in ginocchio, busto inclinato: braccio in giu' e avanti (25°), avambraccio orizzontale sulla panca, polso oltre il bordo */
+  const F3 = {f: [[.4226, .9063, 0], [1, 0, 0]]};   /* l'avambraccio libero resta appoggiato sulla panca */
+  const add = o => EX.push(Object.assign({g: 'avambracci', st: 'kneel', benchSt: 'kneel', hand: true, nb: true, bench: [150, 200, 161], tipo: 'iso', fin: ['massa', 'tonificare'], fam: FAM, famRe: fr0, az: .55,
+    pos: 'Avambracci incollati alla panca, polsi appena fuori dal bordo, spalle rilassate.'}, o));
+  const SETB = 'In ginocchio accanto a una panca piana, avambracci appoggiati sulla panca e polsi appena fuori dal bordo.';
+  add({id: 'w-wrist-bil', n: 'Wrist curl con bilanciere, avambracci sulla panca (presa supina)', varName: 'Bilanciere sulla panca', a: 'Bilanciere', eq: 'bar', presa: 'sup', gz: 20,
+    m: 'Flessori dell’avambraccio', mm: 'flessori del polso e delle dita (flessore radiale e ulnare del carpo, flessori superficiale e profondo delle dita), palmare lungo',
+    fr: [[25, 90, Object.assign({hd: -45}, P)], [25, 90, Object.assign({hd: 40}, P)]], cap: ['Avambracci sulla panca, palmi in su, bilanciere in basso', 'Polsi flessi verso l’alto, bilanciere stretto'],
+    set: 'Bilanciere leggero (anche solo la barra), palmi in su. ' + SETB,
+    ese: ['Lascia scendere il bilanciere piegando i polsi verso il basso, fino a far rotolare un po’ la barra nelle dita.', 'Fletti i polsi e porta il bilanciere più in alto che puoi.', 'Stringi 1 secondo e riscendi lentamente.'],
+    cue: 'Si muovono solo i polsi: gli avambracci non si staccano dalla panca.',
+    why: REEL + ' Allunga del tutto i flessori in basso e li contrae al massimo in alto, con tensione continua: è la parte interna dell’avambraccio. Nel video: 3 serie da 20.',
+    err: ['Staccare gli avambracci dalla panca', 'Rimbalzare in basso', 'Carico troppo alto che accorcia il movimento']});
+  add({id: 'w-wrist-ext-bil', n: 'Estensioni del polso con bilanciere, avambracci sulla panca (presa prona)', varName: 'Estensioni con bilanciere sulla panca', a: 'Bilanciere', eq: 'bar', presa: 'pro', gz: 20,
+    m: 'Estensori dell’avambraccio', mm: 'estensori radiali lungo e breve del carpo, estensore ulnare del carpo, estensore delle dita; brachioradiale',
+    fr: [[25, 90, Object.assign({hd: -40}, P)], [25, 90, Object.assign({hd: 35}, P)]], cap: ['Avambracci sulla panca, palmi in giù, bilanciere in basso', 'Dorso delle mani verso l’alto, polsi estesi'],
+    set: 'Bilanciere leggero, palmi in giù. ' + SETB,
+    ese: ['Parti con i polsi piegati verso il basso.', 'Porta il dorso delle mani verso l’alto più che puoi.', 'Scendi lentamente, senza lasciar cadere il peso.'],
+    cue: 'Lenta la discesa: è lì che lavorano gli estensori.',
+    why: REEL + ' Lavora gli estensori, la parte superiore dell’avambraccio, di solito più deboli dei flessori: tenerli in equilibrio protegge anche il gomito. Nel video: 3 serie da 15.',
+    err: ['Lasciar cadere il bilanciere', 'Aiutarsi con le spalle', 'Carico eccessivo: gli estensori sono deboli']});
+  add({id: 'w-wrist-martello', n: 'Wrist curl a presa martello con manubrio, avambraccio sulla panca', varName: 'Martello sulla panca', a: 'Manubri', eq: 'db', presa: 'neu', one: true, dba: 90, dbh: true, arm3: F3, gz: 26,
+    m: 'Brachioradiale, muscoli radiali del polso', mm: 'brachioradiale, flessore radiale del carpo, estensori radiali lungo e breve del carpo, abduttore lungo del pollice',
+    fr: [[25, 90, Object.assign({hd: -32}, P)], [25, 90, Object.assign({hd: 22}, P)]], cap: ['Avambraccio sulla panca, manubrio verticale, mano piegata in giù', 'Mano piegata in su, verso il pollice'],
+    set: 'Un manubrio leggero tenuto a presa martello (pollice in alto). In ginocchio accanto alla panca, avambraccio appoggiato sul lato del mignolo e polso fuori dal bordo.',
+    ese: ['Lascia scendere il manubrio piegando la mano verso il mignolo.', 'Solleva il manubrio piegando la mano verso il pollice, senza ruotare l’avambraccio.', 'Scendi lentamente, poi cambia braccio.'],
+    cue: 'Il polso fa da cerniera su e giù: l’avambraccio non ruota e non si stacca.',
+    why: REEL + ' Con la presa a martello lavorano il brachioradiale e i muscoli sul lato del pollice: avambraccio più spesso e presa più forte. Nel video: 3 serie da 15.',
+    err: ['Ruotare l’avambraccio', 'Muovere il gomito', 'Manubrio troppo pesante']});
+  add({id: 'w-prono-supinazione', n: 'Pronazione e supinazione con manubrio, avambraccio sulla panca', varName: 'Rotazioni (prono-supinazione)', a: 'Manubri', eq: 'db', presa: 'neu', one: true, dbrot: true, arm3: F3, gz: 26, tempo: [1.6, .4, 1.6],
+    presaTxt: 'che ruota: da palmo in su (supina) a palmo in giù (prona)',
+    m: 'Pronatori e supinatori dell’avambraccio', mm: 'pronatore rotondo e pronatore quadrato, supinatore, bicipite (nella supinazione), brachioradiale',
+    fr: [[25, 90, Object.assign({hd: 0, dbr: 12}, P)], [25, 90, Object.assign({hd: 0, dbr: 168}, P)]], cap: ['Avambraccio sulla panca, palmo in su', 'Avambraccio ruotato: palmo in giù'],
+    set: 'Un manubrio leggero, tenuto al centro. In ginocchio accanto alla panca, avambraccio appoggiato e polso fuori dal bordo.',
+    ese: ['Parti con il palmo in su.', 'Ruota lentamente l’avambraccio fino ad avere il palmo in giù.', 'Torna indietro sulla stessa strada senza muovere il gomito, poi cambia braccio.'],
+    cue: 'Ruota come una chiave nella serratura: il gomito resta fermo.',
+    why: REEL + ' La rotazione allena i muscoli profondi che girano l’avambraccio (pronatori e supinatori): più stabilità, più controllo e una presa più forte, utile anche contro il dolore al gomito. Nel video: 3 serie da 20.',
+    err: ['Muovere il gomito o la spalla per aiutarti', 'Andare veloce', 'Peso eccessivo']});
+})();

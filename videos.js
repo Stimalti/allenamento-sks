@@ -144,6 +144,34 @@ const VIDEOS = {
 "v": "142"
 }
 ],
+"w-wrist-bil": [
+{
+"u": "https://www.facebook.com/share/r/1ASQbj3Wgc/",
+"n": "SHiv C · «Forearms workout - barbell & dumbbells» (i 4 esercizi scorrono insieme, uno sopra l’altro, per tutto il video, circa 0:00-0:06): il primo riquadro in alto, wrist curl con bilanciere (3 × 20)",
+"v": "156"
+}
+],
+"w-wrist-martello": [
+{
+"u": "https://www.facebook.com/share/r/1ASQbj3Wgc/",
+"n": "SHiv C · «Forearms workout - barbell & dumbbells» (i 4 esercizi scorrono insieme, uno sopra l’altro, per tutto il video, circa 0:00-0:06): il secondo riquadro, wrist curl a presa martello con manubrio (3 × 15)",
+"v": "156"
+}
+],
+"w-wrist-ext-bil": [
+{
+"u": "https://www.facebook.com/share/r/1ASQbj3Wgc/",
+"n": "SHiv C · «Forearms workout - barbell & dumbbells» (i 4 esercizi scorrono insieme, uno sopra l’altro, per tutto il video, circa 0:00-0:06): il terzo riquadro, estensioni del polso con bilanciere (3 × 15)",
+"v": "156"
+}
+],
+"w-prono-supinazione": [
+{
+"u": "https://www.facebook.com/share/r/1ASQbj3Wgc/",
+"n": "SHiv C · «Forearms workout - barbell & dumbbells» (i 4 esercizi scorrono insieme, uno sopra l’altro, per tutto il video, circa 0:00-0:06): l’ultimo riquadro in basso, rotazioni del manubrio (3 × 20)",
+"v": "156"
+}
+],
 "c-hammer-uniti": [
 {
 "u": "https://www.facebook.com/share/r/1D4cBtXwVv/",

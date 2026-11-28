@@ -188,7 +188,8 @@ const RIG = (() => {
         // prona = pollici verso l'interno, supina = pollici verso l'esterno, neutra = palmi che si guardano
         let hf = J.armF[s];
         if (J.presa) { const mid = J.sh.L.clone().add(J.sh.R).multiplyScalar(.5), lat = J.sh[s].clone().sub(mid).normalize();
-          if (J.presa === 'pro') hf = lat.clone().negate(); else if (J.presa === 'sup') hf = lat.clone();
+          if (J.psr !== undefined) { const a = J.psr * Math.PI / 180, med = lat.clone().negate(), nz = s === 'L' ? med.clone().cross(u) : u.clone().cross(med), sl = lat.clone().addScaledVector(u, -lat.dot(u)); if (sl.lengthSq() > 1e-6) sl.normalize(); if (nz.lengthSq() > 1e-6) nz.normalize(); hf = sl.multiplyScalar(Math.cos(a)).add(nz.multiplyScalar(Math.sin(a))); }   // prono-supinazione per fotogramma: 0 = supina, 90 = martello, 180 = prona
+          else if (J.presa === 'pro') hf = lat.clone().negate(); else if (J.presa === 'sup') hf = lat.clone();
           else if (J.presa === 'semi') { const med = lat.clone().negate(), nz = s === 'L' ? med.clone().cross(u) : u.clone().cross(med), sl = lat.clone().addScaledVector(u, -lat.dot(u)); hf = (sl.lengthSq() > 1e-6 ? sl.normalize() : sl).add(nz.lengthSq() > 1e-6 ? nz.normalize() : nz); }   // presa a 45°: a meta' tra supina e martello
           else { const med = lat.clone().negate(); hf = s === 'L' ? med.clone().cross(u) : u.clone().cross(med); }
           hf.addScaledVector(u, -hf.dot(u));
@@ -199,7 +200,7 @@ const RIG = (() => {
           if (hf.lengthSq() < 1e-6) hf = lastHf[s] || J.armF[s]; else hf.normalize(); }
         lastHf[s] = hf.clone();
         if (J.obj && J.obj[s]) { const hd0 = tip.clone().sub(wrist).normalize(), pn0 = (s === 'R' ? hf.clone().cross(hd0) : hd0.clone().cross(hf)).normalize().multiplyScalar(-.013); wrist.add(pn0); tip.add(pn0); }   // l'attrezzo sta dentro il pugno, sul lato del palmo (la mano si sposta verso il dorso)
-        setBone('clav' + s, N, sh, front); setBone('armU' + s, sh, el, J.presa === 'sup' ? J.armF[s].clone().multiplyScalar(.1).addScaledVector(hf, .9) : J.presa === 'semi' ? J.armF[s].clone().multiplyScalar(.5).addScaledVector(hf, .5) : J.armF[s]);   /* presa supina: anche l'omero ruota un po' verso l'esterno, cosi' la torsione non resta tutta al gomito (niente strappo nella pelle) */ setBone('armF' + s, el, wrist, J.presa ? hf : J.armF[s]); setBone('hand' + s, wrist, tip, hf); // l'avambraccio ruota con la presa (prono-supinazione)
+        setBone('clav' + s, N, sh, front); setBone('armU' + s, sh, el, J.psr !== undefined ? J.armF[s].clone().multiplyScalar(1 - .9 * Math.max(0, Math.cos(J.psr * Math.PI / 180))).addScaledVector(hf, .9 * Math.max(0, Math.cos(J.psr * Math.PI / 180))) : J.presa === 'sup' ? J.armF[s].clone().multiplyScalar(.1).addScaledVector(hf, .9) : J.presa === 'semi' ? J.armF[s].clone().multiplyScalar(.5).addScaledVector(hf, .5) : J.armF[s]);   /* presa supina: anche l'omero ruota un po' verso l'esterno, cosi' la torsione non resta tutta al gomito (niente strappo nella pelle) */ setBone('armF' + s, el, wrist, J.presa ? hf : J.armF[s]); setBone('hand' + s, wrist, tip, hf); // l'avambraccio ruota con la presa (prono-supinazione)
         { const hbI = IDX['hand' + s], hb = bones[hbI]; hb.updateMatrix();
           const Mm = hb.matrix.clone().multiply(inv[hbI]), obj = J.obj && J.obj[s], target = obj || J.H;
           const hd = tip.clone().sub(wrist).normalize(), ax = hf.clone().addScaledVector(hd, -hf.dot(hd)).normalize();
