@@ -144,6 +144,34 @@ const VIDEOS = {
 "v": "142"
 }
 ],
+"st-90-90": [
+{
+"u": "https://www.facebook.com/reel/1724755035977584/",
+"n": "Srijon Chatterjee · «Stretch or strength — can you spot the change?» (animazione Violet Faction): seated hip rotation, le ginocchia da un lato all’altro a 0:00-0:04",
+"v": "158"
+}
+],
+"st-ponte-inverso": [
+{
+"u": "https://www.facebook.com/reel/1724755035977584/",
+"n": "Srijon Chatterjee · «Stretch or strength — can you spot the change?» (animazione Violet Faction): reverse tabletop, il bacino che sale a tavolo a 0:04-0:08",
+"v": "158"
+}
+],
+"st-ragdoll": [
+{
+"u": "https://www.facebook.com/reel/1724755035977584/",
+"n": "Srijon Chatterjee · «Stretch or strength — can you spot the change?» (animazione Violet Faction): wide forward fold, a gambe larghe con le braccia incrociate a 0:08-0:10",
+"v": "158"
+}
+],
+"st-cucciolo": [
+{
+"u": "https://www.facebook.com/reel/1724755035977584/",
+"n": "Srijon Chatterjee · «Stretch or strength — can you spot the change?» (animazione Violet Faction): kneeling stretch, petto a terra e braccia avanti a 0:10-0:13",
+"v": "158"
+}
+],
 "st-cammello-muro": [
 {
 "u": "https://www.facebook.com/share/r/1EJhYGLcfT/",
