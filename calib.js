@@ -2852,6 +2852,20 @@ Object.entries({'sm-panca':[[152.2,152.2],[80,180]], 'sm-incl':[[157.2,157.2],[5
       cue: 'Vai indietro piano e solo fin dove non senti dolore: il bacino scende, la schiena si allunga.',
       why: 'Dal reel di Yoga with gokul («Tight lower back? Feeling sciatic discomfort?»). Con le ginocchia incrociate, sedersi indietro allunga glutei, piriforme e muscoli profondi dell’anca, mentre la schiena bassa si distende come nella posizione del bambino. Un piriforme rigido può irritare il nervo sciatico: muoversi piano in questa posizione dà sollievo alla zona lombare e alle anche.',
       err: ['Forzare la discesa: resta nel tuo margine senza dolore', 'Spostare il bacino di lato invece che indietro', 'Trattenere il respiro', 'Farlo con dolore che scende lungo la gamba: in quel caso fermati e chiedi a un medico']}); }
+  // ---------------- dal reel di Srijon Chatterjee: cammello al muro (flessori dell'anca e postura) ----------------
+  { const K = [150, KNEE], hipAt = th => add(K, U.TH, th + 180), WL = 180, HW = [WL - 4, 116], HEEL = [106, 202];
+    const H0 = hipAt(0), H1 = hipAt(-14), H2 = hipAt(-22), S1 = add(H1, U.TL, 192), P2 = add(H2, U.TL / 2, 210), S2 = add(P2, U.TL / 2, 255);
+    const [ua0, fa0] = armTo(add(H0, U.TL, 180), HW, down), [ua1, fa1] = armTo(S1, HW, down), [ua2, fa2] = armTo(S2, HEEL, back);
+    ST({id: 'st-cammello-muro', n: 'Cammello al muro (bacino avanti, petto in alto)', sm: ['flessori', 'quadricipiti', 'postura', 'petto'], dyn: true, dose: '4-5 ripetizioni lente; tieni 15-20 s in fondo', st: 'kneel', benchSt: 'kneel', wall: WL, tempo: [3, 1.2, 3], yq: 'wall camel pose hip flexor stretch',
+      m: 'Flessori dell’anca, quadricipiti, addominali, pettorali', mm: 'ileopsoas e retto femorale (in allungamento), addominali e pettorali (aperti), glutei che tengono il bacino, erettori della colonna che controllano l’estensione',
+      fr: [[ua0, fa0, {t: 180, h: H0, th: 0, sh: -90, ft: 60}], [ua1, fa1, {t: 192, h: H1, th: -14, sh: -90, ft: 60, nk: -8}], [ua2, fa2, {t: 255, cu: -45, h: H2, th: -22, sh: -90, ft: 60, nk: -30}]],
+      cap: ['In ginocchio vicino al muro, mani sul muro', 'Bacino avanti verso il muro, petto in alto, mani ai talloni'],
+      set: 'Tappetino davanti a un muro: inginocchiati a una spanna dal muro, ginocchia alla larghezza del bacino, collo dei piedi a terra (o dita puntate, per avere i talloni più alti). Mani appoggiate al muro.',
+      pos: 'Glutei contratti, addome attivo, sguardo avanti.',
+      ese: ['Spingi il bacino in avanti verso il muro stringendo i glutei: senti allungare davanti alle anche.', 'Solleva il petto e inarca la schiena alta, staccando le mani dal muro.', 'Se ci arrivi porta le mani ai talloni tenendo il bacino avanti; altrimenti tienile sui glutei.', 'Resta 15-20 secondi respirando, poi risali lentamente.'],
+      cue: 'Il bacino resta avanti, verso il muro: è il petto che va su e indietro, non la zona lombare che si schiaccia.',
+      why: 'Dal reel di Srijon Chatterjee («If you sit all day, your hips are tight»). Il muro davanti obbliga a tenere il bacino avanti: così psoas e quadricipiti si allungano davvero, i glutei stabilizzano il bacino e la colonna si estende in modo controllato. Ridà l’estensione dell’anca e corregge la postura curva di chi sta seduto tutto il giorno.',
+      err: ['Sedersi indietro sui talloni mentre ci si inarca', 'Schiacciare la zona lombare invece di aprire il petto', 'Buttare la testa indietro di colpo', 'Dolore alla schiena: fermati alla fase con le mani sui glutei']}); }
 })();
 
 /* ===== spalle e schiena: "3-in-1 Seated Cable Exercise" (reel di Oleg Zoryukov / Олег Зорюков, idea di Lisy Colon Marchany): seduto davanti ai cavi bassi, alzata sopra la testa + rematore a gomiti larghi + estensione a braccia tese ===== */

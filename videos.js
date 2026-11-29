@@ -144,6 +144,13 @@ const VIDEOS = {
 "v": "142"
 }
 ],
+"st-cammello-muro": [
+{
+"u": "https://www.facebook.com/share/r/1EJhYGLcfT/",
+"n": "Srijon Chatterjee · «If you sit all day, your hips are tight» (animazione Violet Faction): in ginocchio al muro e bacino avanti a 0:00-0:05, petto in alto e mani ai talloni a 0:05-0:09, poi i muscoli che lavorano",
+"v": "157"
+}
+],
 "w-wrist-bil": [
 {
 "u": "https://www.facebook.com/share/r/1ASQbj3Wgc/",
