@@ -144,6 +144,13 @@ const VIDEOS = {
 "v": "142"
 }
 ],
+"st-piccione": [
+{
+"u": "https://www.facebook.com/share/r/1CbK7DXgxr/",
+"n": "Yoga with gokul · «Tight hips? Your lower back may be feeling it too»: dal prono il ginocchio va avanti a 0:00-0:03, busto su e poi giù in avanti a braccia distese a 0:03-0:11, risalita a 0:11-0:14",
+"v": "159"
+}
+],
 "st-90-90": [
 {
 "u": "https://www.facebook.com/reel/1724755035977584/",
