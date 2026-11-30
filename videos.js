@@ -144,6 +144,34 @@ const VIDEOS = {
 "v": "142"
 }
 ],
+"st-petto-sbarra-ginocchio": [
+{
+"u": "https://www.facebook.com/share/r/1CsCxyemDm/",
+"n": "Rajandroh · «Easy Bar Stretches for FULL MOBILITY»: in ginocchio sotto il bilanciere, il petto scende a 0:00-0:06",
+"v": "160"
+}
+],
+"st-scapole-sbarra": [
+{
+"u": "https://www.facebook.com/share/r/1CsCxyemDm/",
+"n": "Rajandroh · «Easy Bar Stretches for FULL MOBILITY»: appeso sotto la barra, le scapole si aprono a 0:06-0:11",
+"v": "160"
+}
+],
+"st-dorsali-sbarra-seduto": [
+{
+"u": "https://www.facebook.com/share/r/1CsCxyemDm/",
+"n": "Rajandroh · «Easy Bar Stretches for FULL MOBILITY»: seduto indietro tenendo la barra a 0:11-0:16",
+"v": "160"
+}
+],
+"st-sospensione": [
+{
+"u": "https://www.facebook.com/share/r/1CsCxyemDm/",
+"n": "Rajandroh · «Easy Bar Stretches for FULL MOBILITY»: appeso alla sbarra per decomprimere la schiena a 0:16-0:21",
+"v": "160"
+}
+],
 "st-piccione": [
 {
 "u": "https://www.facebook.com/share/r/1CbK7DXgxr/",

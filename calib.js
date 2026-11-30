@@ -2866,6 +2866,42 @@ Object.entries({'sm-panca':[[152.2,152.2],[80,180]], 'sm-incl':[[157.2,157.2],[5
       cue: 'Il bacino resta avanti, verso il muro: è il petto che va su e indietro, non la zona lombare che si schiaccia.',
       why: 'Dal reel di Srijon Chatterjee («If you sit all day, your hips are tight»). Il muro davanti obbliga a tenere il bacino avanti: così psoas e quadricipiti si allungano davvero, i glutei stabilizzano il bacino e la colonna si estende in modo controllato. Ridà l’estensione dell’anca e corregge la postura curva di chi sta seduto tutto il giorno.',
       err: ['Sedersi indietro sui talloni mentre ci si inarca', 'Schiacciare la zona lombare invece di aprire il petto', 'Buttare la testa indietro di colpo', 'Dolore alla schiena: fermati alla fase con le mani sui glutei']}); }
+  // ---------------- dal reel di Rajandroh «Easy Bar Stretches for FULL MOBILITY» (allungamenti con il bilanciere nel rack) ----------------
+  { const RJ = 'Dal reel di Rajandroh («Easy Bar Stretches for FULL MOBILITY»).';
+    { const K = [130, KNEE], BAR = [150, 62], H0 = add(K, U.TH, 180), H1 = add(K, U.TH, 140), S0 = add(H0, U.TL, 180), S1 = add(H1, U.TL, 160), [ua0, fa0] = armTo(S0, BAR, fwd).map(v => v < 0 ? v + 360 : v), [ua1, fa1] = armTo(S1, BAR, back).map(v => v < 0 ? v + 360 : v);   /* braccia sopra e dietro la testa: angoli oltre 180 (giro corto) */
+      ST({id: 'st-petto-sbarra-ginocchio', n: 'Apertura del petto in ginocchio sotto il bilanciere', sm: ['petto', 'dorsali', 'spalle', 'postura'], dose: '30-45 s', st: 'kneel', benchSt: 'kneel', eq: 'bar', presa: 'pro', gz: 34, yq: 'kneeling bar chest stretch',
+        m: 'Pettorali, dorsali, deltoidi anteriori', mm: 'gran pettorale e piccolo pettorale, gran dorsale, deltoide anteriore, bicipite; flessori dell’anca',
+        fr: [[ua0, fa0, {t: 180, h: H0, th: 0, sh: -90, ft: 60}], [ua1, fa1, {t: 160, h: H1, th: -40, sh: -90, ft: 60, nk: -10}]],
+        cap: ['In ginocchio sotto il bilanciere, mani sulla barra', 'Bacino avanti e petto che scende sotto la barra, braccia tese'],
+        set: 'Bilanciere nel rack all’altezza della testa quando sei in ginocchio (va bene anche una sbarra bassa o il multipower). Inginocchiati sotto la barra e afferrala con le mani più larghe delle spalle.',
+        pos: 'Braccia lunghe, addome attivo, sguardo avanti.',
+        ese: ['Tieni la barra e porta il bacino in avanti, con le ginocchia che restano indietro.', 'Lascia scendere il petto in avanti, oltre la barra, finché senti allungare petto e ascelle.', 'Respira lento e resta 30-45 secondi, poi torna su.'],
+        cue: 'Lascia «cadere» il petto verso il pavimento: le braccia restano tese e appese alla barra.',
+        why: RJ + ' Con le mani ferme sulla barra e il petto che scende si allungano insieme pettorali, dorsali e la parte davanti delle spalle: apre il torace chiuso dalla panca e dalla postura curva.',
+        err: ['Inarcare troppo la zona lombare', 'Piegare i gomiti', 'Spalle che salgono alle orecchie', 'Forzare se la spalla fa male']}); }
+    { const H0 = [150, 180], t0 = 245, S0 = sh(H0, U.TL, t0), W0 = add(add(S0, U.UA, 150), U.FA, 150), H1 = [150, 187], t1 = 241, S1 = sh(H1, U.TL, t1, 12), [ua1, fa1] = armTo(S1, W0, back);
+      ST({id: 'st-scapole-sbarra', n: 'Scapole aperte appeso sotto il bilanciere (schiena alta)', sm: ['dorsali', 'spalle', 'postura'], dose: '20-30 s, 2-3 volte', st: 'floor', eq: 'bar', presa: 'pro', gz: 30, yq: 'inverted hang scapular protraction stretch',
+        m: 'Romboidi, trapezio medio, dorsali', mm: 'romboidi, trapezio medio, gran dorsale, deltoide posteriore (in allungamento)',
+        fr: [[150, 150, {t: t0, h: H0, th: 75, sh: 75}], [ua1, fa1, {t: t1, cu: 12, h: H1, th: 73, sh: 73, nk: 22}]],
+        cap: ['Sotto la barra, braccia tese, corpo dritto', 'Corpo appeso: le scapole si aprono e la schiena alta si allunga'],
+        set: 'Bilanciere nel rack all’altezza del petto (o una sbarra bassa, o il multipower). Sdraiati sotto, afferra la barra con le mani alla larghezza delle spalle e appoggia i talloni avanti a gambe tese, come nel rematore inverso.',
+        pos: 'Braccia tese, testa rilassata.',
+        ese: ['Resta appeso a braccia tese con il corpo dritto.', 'Lascia scendere il petto: le scapole scivolano in fuori e si aprono del tutto, la schiena alta si arrotonda un poco.', 'Respira e resta 20-30 secondi, poi riporta le scapole indietro e scendi.'],
+        cue: 'Non tirare: lasciati appendere e senti allargarsi lo spazio tra le scapole.',
+        why: RJ + ' Lasciando aprire del tutto le scapole si allungano romboidi e trapezio medio, la zona tra le scapole che si irrigidisce stando seduti: scioglie la tensione della schiena alta.',
+        err: ['Bacino che crolla a terra', 'Piegare i gomiti', 'Buttare la testa indietro']}); }
+    { const A = [160, 212], BAR = [215, 84], H0 = [156, 119], H1 = [118, 160], t1 = 122, [th0, sh0] = legTo(H0, A), [th1, sh1] = legTo(H1, A), [ua0, fa0] = armTo(add(H0, U.TL, 180), BAR, down), [ua1, fa1] = armTo(add(H1, U.TL, t1), BAR, down);
+      ST({id: 'st-dorsali-sbarra-seduto', n: 'Dorsali alla sbarra, seduto indietro', sm: ['dorsali', 'spalle', 'glutei'], dose: '30-45 s', st: 'stand', eq: 'bar', presa: 'pro', gz: 26, yq: 'bar lat stretch sit back',
+        m: 'Gran dorsale, deltoidi, tricipiti', mm: 'gran dorsale, grande rotondo, deltoide posteriore, capo lungo del tricipite; glutei e polpacci nella discesa',
+        fr: [[ua0, fa0, {t: 180, h: H0, th: th0, sh: sh0}], [ua1, fa1, {t: t1, h: H1, th: th1, sh: sh1, nk: 12}]],
+        cap: ['In piedi, mani sulla barra davanti al petto', 'Seduto indietro: bacino basso, braccia tese, testa tra le braccia'],
+        set: 'Bilanciere nel rack all’altezza del petto (o una sbarra, una spalliera, un appoggio solido). Afferralo con le mani alla larghezza delle spalle, piedi sotto il bacino a un passo dalla barra.',
+        pos: 'Braccia tese, talloni a terra.',
+        ese: ['Tieni la barra e siediti indietro come in uno squat, portando il bacino in basso e lontano dalla barra.', 'Lascia scendere il petto tra le braccia: senti allungare dorsali, ascelle e spalle.', 'Resta 30-45 secondi respirando, poi risali.'],
+        cue: 'Il bacino tira indietro, le mani restano ferme: il corpo fa da contrappeso.',
+        why: RJ + ' Sedendosi indietro con le mani sulla barra si allungano gran dorsale, grande rotondo e spalle con tutto il peso del corpo, e intanto si sciolgono anche e caviglie. Aiuta a portare bene le braccia sopra la testa (trazioni, distensioni).',
+        err: ['Piegare i gomiti', 'Talloni che si alzano', 'Schiena tonda in basso: allungati con il petto, non con la zona lombare']}); }
+  }
 })();
 
 /* ===== spalle e schiena: "3-in-1 Seated Cable Exercise" (reel di Oleg Zoryukov / Олег Зорюков, idea di Lisy Colon Marchany): seduto davanti ai cavi bassi, alzata sopra la testa + rematore a gomiti larghi + estensione a braccia tese ===== */
