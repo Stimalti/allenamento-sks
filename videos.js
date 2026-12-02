@@ -144,6 +144,13 @@ const VIDEOS = {
 "v": "142"
 }
 ],
+"b-lat-maniglie-panca": [
+{
+"u": "https://www.facebook.com/share/r/19GMHZ12pR/",
+"n": "Gymx Lean · «Lean is Law»: pulldown seduto davanti al cavo alto con due maniglie a presa neutra, visto da dietro (tutto il video, circa 0:00-0:13)",
+"v": "161"
+}
+],
 "st-petto-sbarra-ginocchio": [
 {
 "u": "https://www.facebook.com/share/r/1CsCxyemDm/",

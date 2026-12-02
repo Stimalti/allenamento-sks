@@ -3080,3 +3080,21 @@ Object.entries({'sm-panca':[[152.2,152.2],[80,180]], 'sm-incl':[[157.2,157.2],[5
     why: REEL + ' La rotazione allena i muscoli profondi che girano l’avambraccio (pronatori e supinatori): più stabilità, più controllo e una presa più forte, utile anche contro il dolore al gomito. Nel video: 3 serie da 20.',
     err: ['Muovere il gomito o la spalla per aiutarti', 'Andare veloce', 'Peso eccessivo']});
 })();
+
+/* ===== dorsali: pulldown con due maniglie a presa neutra, seduto davanti al cavo alto, dal reel di Gymx Lean («Lean is Law») ===== */
+(() => {
+  const b = EX.find(e => e.id === 'b-rope-lat-panca'); if (!b || EX.some(e => e.id === 'b-lat-maniglie-panca')) return;
+  const e = Object.assign(JSON.parse(JSON.stringify(b)), {id: 'b-lat-maniglie-panca', n: 'Pulldown con due maniglie a presa neutra, seduto davanti al cavo alto (dorsali)', varName: 'Due maniglie, presa neutra', famRe: b.famRe,
+    m: 'Gran dorsale, grande rotondo, bicipiti', mm: 'gran dorsale, grande rotondo, romboidi e trapezio basso; bicipiti, brachiale e brachioradiale', presa: 'neu', gz: 12,
+    fr: [[172, 176, {t: 184}], [6, 148, {t: 189}]],
+    cap: ['Seduto davanti al cavo alto, braccia distese, mani vicine sulle maniglie', 'Maniglie al petto alto, gomiti giù lungo i fianchi'],
+    trj: 'Le mani scendono quasi in verticale dalla puleggia al petto alto; i gomiti scendono vicini ai fianchi e finiscono un po’ dietro il busto.',
+    set: 'Cavo ALTO con due maniglie singole agganciate allo stesso moschettone (va bene anche una doppia maniglia a D o la corda). Metti una panca o uno step davanti alla torre, quasi sotto la puleggia, e siediti con il petto verso il cavo e i piedi ben piantati.',
+    pos: 'Busto dritto, petto alto, scapole basse. Presa neutra (palmi che si guardano) con le mani vicine.',
+    ese: ['Parti con le braccia distese sopra la testa e lascia salire le scapole: senti i dorsali allungarsi.', 'Abbassa prima le scapole, poi tira i gomiti giù lungo i fianchi fino a portare le maniglie al petto alto.', 'Stringi i dorsali 1 secondo con i gomiti in basso e un po’ dietro.', 'Risali lentamente fino a braccia distese.'],
+    cue: 'Gomiti verso le tasche posteriori: le mani seguono, il petto va incontro alle maniglie.',
+    why: 'Dal reel di Gymx Lean («Lean is Law»): pulldown seduto davanti al cavo alto con due maniglie a presa neutra e le mani vicine. La presa neutra stretta lascia scendere i gomiti lungo i fianchi e dietro il busto: il gran dorsale lavora in tutta l’escursione, dall’allungamento completo in alto alla contrazione in basso, con il gomito comodo. Le due maniglie separate lasciano ruotare un po’ i polsi durante la tirata.',
+    err: ['Inclinarsi indietro e tirare con la schiena', 'Gomiti che si aprono di lato', 'Mezze ripetizioni senza allungare in alto', 'Spalle che salgono verso le orecchie in basso'],
+    tipo: 'semi', fin: ['massa', 'tonificare']});
+  delete e.alt; delete e.vars; delete e.varsLabel; EX.push(e);
+})();
