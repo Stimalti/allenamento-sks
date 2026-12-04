@@ -51,10 +51,9 @@ function fixDB(d) { if (!d.notes || typeof d.notes !== 'object') d.notes = {}; i
     const KN = ['b-lat-maniglie-panca', 'b-lat-ginocchio', 'b-lat-ginocchio-singolo'], NEW = 'b-row-cavo-larga-neutra';
     const sw = L => { if (!Array.isArray(L) || L.some(x => x && x.e === NEW)) return; const x = L.find(y => y && KN.includes(y.e)); if (x) x.e = NEW; };
     sw(d.rt && d.rt.gA); sw(d.freqMono && d.freqMono.rt && d.freqMono.rt.gA); }
-  if (d.seeds.ven163 && !d.seeds.ven164 && !((d.cur && d.cur['io:s-facepull'] || {}).sets || []).some(z => z && (z.done || (z.cd && !z.old)))) { d.seeds.ven164 = 1;   /* dopo il cambio del v163; si aspetta che il face pull non abbia serie aperte */
-    /* v164: nel venerdi' resta solo il rematore a presa larga neutra e si toglie il face pull, che lavorava gli stessi muscoli (trapezio medio, romboidi, deltoide posteriore). Una volta sola, solo se il venerdi' ha il rematore; il mercoledi' non si tocca */
-    const rm = L => { if (!Array.isArray(L) || !L.some(x => x && x.e === 'b-row-cavo-larga-neutra')) return; const i = L.findIndex(x => x && x.e === 's-facepull'); if (i >= 0) L.splice(i, 1); };
-    rm(d.rt && d.rt.gA); rm(d.freqMono && d.freqMono.rt && d.freqMono.rt.gA); }
+  if (!d.seeds.ven165) { d.seeds.ven165 = 1;   /* v165: il face pull torna nel venerdi', subito dopo il rematore. La v164 l'aveva tolto (seeds.ven164): si rimette solo dove era stato tolto, una volta sola. Valori di prima non salvati: 3 x 15-20, 60 s (leggero dopo il rematore) */
+    const add = L => { if (!Array.isArray(L) || L.some(x => x && x.e === 's-facepull')) return; const i = L.findIndex(x => x && x.e === 'b-row-cavo-larga-neutra'); if (i >= 0) L.splice(i + 1, 0, {e: 's-facepull', s: 3, r: '15-20', rec: '60 s'}); };
+    if (d.seeds.ven164) { add(d.rt && d.rt.gA); add(d.freqMono && d.freqMono.rt && d.freqMono.rt.gA); } }
   if (!d.seeds.fa161) { d.seeds.fa161 = 1; d.fav['b-lat-maniglie-panca'] = 1; }   /* pulldown con due maniglie a presa neutra dal reel di Gymx Lean: tra i preferiti (una volta sola) */
   if (!d.seeds.fa145) { d.seeds.fa145 = 1; d.fav['b-rope-lat-panca'] = 1; }   /* pulldown alla corda seduto su panca dal reel di Marco Antonio Rebucci Filho: tra i preferiti (una volta sola) */
   if (!d.seeds.fa135) { d.seeds.fa135 = 1; ['w-reverse-curl', 'w-wrist-flex-alto', 'w-wrist-ext-spalle'].forEach(id => { d.fav[id] = 1; }); }   /* le tre parti dell'avambraccio dal reel di Tyler Path: tra i preferiti (una volta sola) */
