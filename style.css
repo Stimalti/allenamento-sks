@@ -317,3 +317,6 @@ body.gated{overflow:hidden}
 .set.nokg label.f:first-of-type{visibility:hidden}
 .chips.modes{margin-bottom:6px}.chips.modes .chip{font-weight:700}
 @media(max-width:400px){.set.nokg label.f:first-of-type{display:none}}
+
+/* v168: riga di proprieta' (Home, impostazioni, accesso) */
+.owner{font-size:12.5px;line-height:1.4;color:var(--mut);text-align:center;margin:18px 4px 6px}.owner b{color:var(--tx)}.owner.top{margin:0 44px 12px 0;text-align:left}#gate .owner{margin-top:22px}

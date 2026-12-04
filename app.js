@@ -215,6 +215,7 @@ function gateHtml(m) {
    <div class="sbar" style="padding:8px 0 0"><button class="primary" style="width:auto;padding:11px 20px" data-act="gretry">🔄 Riprova</button></div><p class="vnote sbmsg" id="gmsg"></p>`;
   return sbHtml(true);
 }
+const OWNER = '<p class="owner">© <b>Allenamento SKS</b> — Proprietà riservata di Ferdinando Lonardo</p>';   /* v168: ben visibile in Home, in cima alle impostazioni e nella schermata di accesso (oltre che nei Crediti) */
 const GLOGO = '<div class="glogo"><span class="logo"><svg viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round"><path d="M6.5 12h11M4 8v8M20 8v8M1.8 10v4M22.2 10v4"/></svg></span><b>Allenamento SKS</b></div>';
 function gateUpdate(force) {
   const g = $('#gate'); if (!g) return; const m = gateMode();
@@ -222,7 +223,7 @@ function gateUpdate(force) {
   const key = m + '|' + (m === 'login' ? GATE.net + (SB.client ? 1 : 0) : (accUser() || {}).id);
   if (!force && !g.hidden && GATE.key === key) return;   /* stessa schermata: non si cancella quello che la persona sta scrivendo */
   const keep = ['sbemail', 'sbpass'].map(id => ($('#gbody #' + id) || {}).value);
-  GATE.key = key; $('#gbody').innerHTML = GLOGO + gateHtml(m);
+  GATE.key = key; $('#gbody').innerHTML = GLOGO + gateHtml(m) + OWNER;
   ['sbemail', 'sbpass'].forEach((id, i) => { const x = $('#gbody #' + id); if (x && keep[i]) x.value = keep[i]; });
   if (m === 'login' && !SB.client && GATE.net !== 'fail') { const x = $('#gbody #sbmsg'); if (x && !x.textContent) x.textContent = 'Collegamento al servizio online…'; }
   if (g.hidden) { MSTACK.length = 0; if (!$('#modal').hidden) closeModal(); g.hidden = false; document.body.classList.add('gated'); g.scrollTop = 0; }
@@ -1233,7 +1234,7 @@ function homeView() {
    ${fqCard()}
    <div class="card"><h2 class="ht">📋 Le tue giornate</h2><p class="vnote" style="margin:0 0 8px">Valutazione automatica dell’insieme di esercizi scelto per ogni giorno: tocca per la spiegazione.</p>
     ${(() => { const w = fqMode().mode === 'multi' ? null : proposeWeek(); return w && w.moves.length ? `<button class="ghost addmore" data-act="weekprop" style="margin:0 0 10px">🔀 Riorganizza i muscoli per giorno (${w.moves.length} spostamenti proposti)</button>` : ''; })()}
-    ${DAYS.map(([x, , full]) => { const id = dayPid(x), pp = planOf(id), e = evalDay(id); return `<button class="dayrow ${e ? '' : 'off'} ${x === tid ? 'today' : ''}" data-act="${e ? 'evalday' : 'tab'}" data-pid="${id}" data-id="${x}"><span class="dn">${full.slice(0, 3)}</span><span class="t"><b>${esc(pp.nome)}${pp.sotto ? ' · ' + esc(pp.sotto) : ''}</b><small>${e ? `${pl(e.n, 'esercizio', 'esercizi')} · ${e.tot} serie · ~${e.mins} min · ${e.groups.map(g => GRUPPI[g]).join(', ')}` : 'riposo / nessun esercizio'}</small></span>${e ? `<span class="sc s${Math.round(e.score)}">${e.icon} ${e.score}</span>` : '<span class="chev">›</span>'}</button>`; }).join('')}</div>`;
+    ${DAYS.map(([x, , full]) => { const id = dayPid(x), pp = planOf(id), e = evalDay(id); return `<button class="dayrow ${e ? '' : 'off'} ${x === tid ? 'today' : ''}" data-act="${e ? 'evalday' : 'tab'}" data-pid="${id}" data-id="${x}"><span class="dn">${full.slice(0, 3)}</span><span class="t"><b>${esc(pp.nome)}${pp.sotto ? ' · ' + esc(pp.sotto) : ''}</b><small>${e ? `${pl(e.n, 'esercizio', 'esercizi')} · ${e.tot} serie · ~${e.mins} min · ${e.groups.map(g => GRUPPI[g]).join(', ')}` : 'riposo / nessun esercizio'}</small></span>${e ? `<span class="sc s${Math.round(e.score)}">${e.icon} ${e.score}</span>` : '<span class="chev">›</span>'}</button>`; }).join('')}</div>${OWNER}`;
 }
 
 // valutazione di una singola settimana: costanza, serie completate, progressione e volume rispetto alla settimana prima
@@ -1711,7 +1712,7 @@ async function appShare() {   /* menu di condivisione del telefono; se non c'e',
 }
 function settings() {
   setTimeout(applyLogo, 0);
-  modal(`<h2 style="padding-right:44px">Condividi l’app</h2>
+  modal(`${OWNER.replace('class="owner"', 'class="owner top"')}<h2 style="padding-right:44px">Condividi l’app</h2>
    <div class="card"><p>Manda l’app a un amico: si apre dal browser del telefono e si può aggiungere alla schermata Home. I tuoi dati non vengono condivisi.</p>
    <p><button class="primary" style="width:auto;padding:10px 18px" data-act="share">📤 Condividi</button></p>
    <p class="vnote" style="word-break:break-all">Indirizzo: <b>${APP_URL}</b></p></div>
