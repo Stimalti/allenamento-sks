@@ -2902,6 +2902,19 @@ Object.entries({'sm-panca':[[152.2,152.2],[80,180]], 'sm-incl':[[157.2,157.2],[5
         why: RJ + ' Sedendosi indietro con le mani sulla barra si allungano gran dorsale, grande rotondo e spalle con tutto il peso del corpo, e intanto si sciolgono anche e caviglie. Aiuta a portare bene le braccia sopra la testa (trazioni, distensioni).',
         err: ['Piegare i gomiti', 'Talloni che si alzano', 'Schiena tonda in basso: allungati con il petto, non con la zona lombare']}); }
   }
+  // ---------------- dal reel di Mr. Uh Oh «Stop doing bench press?!»: infila l'ago e apri in mezzo affondo, avambraccio su una sedia ----------------
+  { const H = [140, 165], A = [196, 212], R = [82, KNEE], [th, sh] = legTo(H, A);
+    ST({id: 'st-ago-sedia-ginocchio', n: 'Infila l’ago e apri in ginocchio, avambraccio sulla sedia (spalle e schiena alta)', sm: ['spalle', 'dorsali', 'postura', 'petto'], dyn: true, dose: '8-10 per lato, lente', st: 'stand', rl: R, az: .55, gz: -16, gz2: 36, tempo: [2.6, .8, 2.6], yq: 'half kneeling thread the needle chair thoracic rotation',
+      arm3: {f: [[.15, .92, -.36], [1, .06, -.05]]},
+      m: 'Rotatori della schiena alta, deltoidi, pettorali', mm: 'rotatori ed estensori della colonna toracica, deltoide posteriore, romboidi, trapezio medio; in apertura pettorali e deltoide anteriore',
+      fr: [[18, 26, {t: 170, h: H, th, sh, ft: 10, sb: -26, tw: -34, nk: 18, nkr: -25}], [178, 180, {t: 178, h: H, th, sh, ft: 10, sb: -14, tw: 38, nk: -14, nkr: 30}]],
+      cap: ['In ginocchio, avambraccio sulla sedia, braccio libero che passa sotto il petto', 'Busto aperto: braccio libero verso il soffitto, sguardo sulla mano'],
+      set: 'Una sedia (o una panca) di fianco a te. Mettiti in mezzo affondo con il ginocchio vicino alla sedia a terra (su un tappetino) e appoggia gomito e avambraccio di quel lato sul sedile.',
+      pos: 'Bacino fermo e dritto, addome attivo, il gomito sulla sedia resta sotto la spalla.',
+      ese: ['Fai passare il braccio libero sotto il petto verso la sedia, ruotando la schiena alta: «infila l’ago».', 'Poi apri il busto e porta lo stesso braccio verso il soffitto, seguendo la mano con lo sguardo.', 'Movimento lento, 8-10 volte, poi cambia lato.'],
+      cue: 'Ruota la schiena alta, non il bacino: il ginocchio a terra e il bacino restano fermi.',
+      why: 'Dal reel di Mr. Uh Oh («Stop doing bench press?!»): se la spalla scrocchia in panca, nelle distensioni sopra la testa o nelle alzate laterali, spesso la schiena alta è rigida e la scapola non si muove bene. Questa rotazione ridà mobilità alla colonna toracica e alla scapola e apre il petto: da fare ogni giorno, anche come riscaldamento prima di spinte e alzate.',
+      err: ['Ruotare il bacino invece della schiena alta', 'Andare veloce', 'Forzare se la spalla fa male: in quel caso fermati e chiedi a un fisioterapista']}); }
 })();
 
 /* ===== spalle e schiena: "3-in-1 Seated Cable Exercise" (reel di Oleg Zoryukov / Олег Зорюков, idea di Lisy Colon Marchany): seduto davanti ai cavi bassi, alzata sopra la testa + rematore a gomiti larghi + estensione a braccia tese ===== */

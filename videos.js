@@ -1,5 +1,12 @@
 /* Video di riferimento (solo link alla fonte originale: nessun video e' incluso nell'app). Tempi indicativi. */
 const VIDEOS = {
+"st-ago-sedia-ginocchio": [
+{
+"u": "https://www.facebook.com/share/r/1A85qpGQV7/",
+"n": "Mr. Uh Oh · «Stop doing bench press?!»: in ginocchio con l’avambraccio sulla sedia, il braccio passa sotto il petto e poi si apre verso il soffitto a 0:10-0:15",
+"v": "169"
+}
+],
 "sm-row-basso": [
 {
 "u": "https://www.facebook.com/share/r/1C4LngFdK8/",
