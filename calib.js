@@ -3113,3 +3113,21 @@ Object.entries({'sm-panca':[[152.2,152.2],[80,180]], 'sm-incl':[[157.2,157.2],[5
     tipo: 'semi', fin: ['massa', 'tonificare']});
   delete e.nb; delete e.alt; delete e.vars; delete e.varsLabel; EX.push(e);
 })();
+
+/* ===== dorsali: lat pulldown in ginocchio a un braccio a presa supina, dal reel di Sunil Negi («Kneeling Reverse Single-Arm Lat Pulldown») ===== */
+(() => {
+  const b = EX.find(e => e.id === 'b-lat-ginocchio-singolo'); if (!b || EX.some(e => e.id === 'b-lat-ginocchio-singolo-supina')) return;
+  const e = Object.assign(JSON.parse(JSON.stringify(b)), {id: 'b-lat-ginocchio-singolo-supina', n: 'Lat pulldown in ginocchio a un braccio, presa supina (dorsali bassi)', varName: 'In ginocchio, un braccio, presa supina', famRe: b.famRe,
+    presa: 'sup', presaTxt: 'supina (palmo verso di te, pollice verso l’esterno)', an: [204, 12],
+    fr: [[174, 178, {t: 181}], [6, 152, {t: 181}]],
+    m: 'Gran dorsale (parte bassa), grande rotondo, bicipiti, core',
+    cap: ['Braccio disteso in alto, palmo verso di te: senti il dorsale allungarsi', 'Gomito tirato dritto giù verso il fianco, maniglia alla spalla'],
+    set: 'Un cavo ALTO con maniglia singola. Inginocchiati quasi sotto la puleggia (tappetino sotto le ginocchia), in modo che il cavo scenda dritto: davanti alla torre oppure di schiena, come nel reel. Prendi la maniglia con il palmo verso di te; la mano libera sul petto o sul fianco.',
+    pos: 'Alto sulle ginocchia, busto DRITTO (niente inclinazione indietro né di lato), glutei contratti, core bloccato. Il palmo resta rivolto verso di te per tutto il movimento.',
+    ese: ['Parti con il braccio disteso sopra la testa e lascia salire la scapola: senti il dorsale allungarsi.', 'Abbassa prima la scapola, poi guida con il gomito: tiralo dritto giù verso il fianco, vicino al corpo.', 'Stringi il dorsale basso 1 secondo con il gomito sul fianco.', 'Risali lentamente, in circa 3 secondi, fino a braccio disteso.'],
+    cue: 'Guida con il gomito verso le costole e il fianco, il palmo guarda te: il busto non si piega di lato.',
+    why: 'Dal reel di Sunil Negi («Kneeling Reverse Single-Arm Lat Pulldown»). In ginocchio il bacino resta fermo e non puoi dondolare. La presa supina tiene il gomito stretto al fianco, così tiri lungo la linea delle fibre basse del gran dorsale. Con un braccio alla volta l’allungamento in alto è più ampio. Proposta del reel: 2 serie di preparazione con carico moderato, poi 2 serie fino al cedimento con la discesa lenta di 3 secondi. Lavora quasi come la lat machine a presa supina, quindi conviene non metterli nello stesso giorno.',
+    err: ['Inclinarsi di lato o indietro per tirare', 'Aprire il gomito di lato', 'Girare il palmo durante la tirata', 'Lasciare risalire il braccio di colpo', 'Sedersi sui talloni'],
+    tipo: 'semi', fin: ['massa', 'tonificare']});
+  delete e.nb; delete e.alt; delete e.vars; delete e.varsLabel; EX.push(e);
+})();

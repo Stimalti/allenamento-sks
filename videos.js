@@ -1,5 +1,12 @@
 /* Video di riferimento (solo link alla fonte originale: nessun video e' incluso nell'app). Tempi indicativi. */
 const VIDEOS = {
+"b-lat-ginocchio-singolo-supina": [
+{
+"u": "https://www.facebook.com/share/r/1JYmZjZ4AB/",
+"n": "Sunil Negi · «Kneeling Reverse Single-Arm Lat Pulldown»: in ginocchio, un braccio, presa supina, gomito dritto verso il fianco",
+"v": "170"
+}
+],
 "st-ago-sedia-ginocchio": [
 {
 "u": "https://www.facebook.com/share/r/1A85qpGQV7/",
