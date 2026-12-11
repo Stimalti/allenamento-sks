@@ -1370,12 +1370,36 @@ function reportHtml(data) {
   return (sess.length ? `<section class="rp"><h3>Sedute fatte <small>data reale · scheda usata</small></h3><table>${sess.map(x => `<tr><td>${esc(fmtWd(x.d))}</td><td>${esc(x.name)} <small>· ${pl(x.n, 'esercizio', 'esercizi')}</small></td></tr>`).join('')}</table></section>` : '') + data.map(({ex, h}) => { const best = Math.max(0, ...h.flatMap(e => e.sets.map(s => num(s.kg))));
     return `<section class="rp"><h3>${esc(ex.n)} <small>${esc(GRUPPI[ex.g])}${best ? ' · massimo ' + fmtKg(best) + ' kg' : ''}</small></h3>${DB.notes[ex.id] ? `<p class="gn">📝 ${esc(DB.notes[ex.id])}</p>` : ''}<table>${h.map(e => `<tr><td>${esc(fmtWd(e.d))}</td><td>${e.sets.map(s => `${s.kg ? fmtKg(num(s.kg)) : '–'} kg × ${esc(s.reps || '–')}${s.note ? ` <i>(${esc(s.note)})</i>` : ''}`).join(' · ')}</td></tr>`).join('')}</table></section>`; }).join('');
 }
+/* storico per giorno: ogni data con gli esercizi fatti quel giorno (nell'ordine della scheda usata) e le serie */
+let RPM = (() => { try { return localStorage.getItem('sks_rpmode') === 'ex' ? 'ex' : 'day'; } catch (e) { return 'day'; } })();   // vista scelta: resta su questo dispositivo
+const rpSet = (ex, s) => (num(s.kg) > 0 ? fmtKg(num(s.kg)) + ' kg × ' + (s.reps || '–') : s.reps ? s.reps + (ex.isom ? ' s' : ' rip.') : '–');
+function reportDays() {
+  const by = {}, G = Object.keys(GRUPPI), ss = allSess();
+  Object.entries(DB.hist).forEach(([k, arr]) => { const ex = byId[k.split(':')[1]]; if (!ex) return; (arr || []).forEach(e => { if (e && e.d && e.sets && e.sets.length) (by[e.d] = by[e.d] || []).push({ex, e}); }); });
+  return Object.keys(by).sort().reverse().map(d => { const sess = ss.filter(x => x.d === d), ord = [];
+    sess.forEach(x => (x.pid && DB.rt[x.pid] || []).forEach(r => { if (r && !ord.includes(r.e)) ord.push(r.e); }));   /* stesso ordine della scheda; gli altri dopo, per gruppo muscolare */
+    const pos = r => { const i = ord.indexOf(r.ex.id); return i < 0 ? 1e3 : i; };
+    const rows = by[d].sort((a, b) => pos(a) - pos(b) || G.indexOf(a.ex.g) - G.indexOf(b.ex.g) || (a.e.t || 0) - (b.e.t || 0) || a.ex.n.localeCompare(b.ex.n));
+    return {d, names: [...new Set(sess.filter(x => x.pid && x.name).map(x => x.name))], rows, sd: rows.reduce((t, r) => t + r.e.sets.length, 0)}; });
+}
+const rpDayTitle = d => { const t = fmtLong(d); return t.charAt(0).toUpperCase() + t.slice(1) + (d.slice(0, 4) !== today().slice(0, 4) ? ' ' + d.slice(0, 4) : ''); };
+function reportDayHtml(days) {
+  if (!days.length) return '<p>Nessun allenamento archiviato: usa “Fine allenamento” per salvarlo nello storico.</p>';
+  return days.map(x => `<section class="rp rpd"><h3>${esc(rpDayTitle(x.d))} <small>${x.names.length ? esc(x.names.join(' + ')) + ' · ' : ''}${pl(x.rows.length, 'esercizio', 'esercizi')} · ${x.sd} serie</small></h3><table>${x.rows.map(({ex, e}) => `<tr><td><b>${esc(ex.n)}</b> <small>${esc(GRUPPI[ex.g] || '')}</small><span>${e.sets.map(s => esc(rpSet(ex, s)) + (s.note ? ` <i>(${esc(s.note)})</i>` : '')).join(' · ')}</span></td></tr>`).join('')}</table></section>`).join('');
+}
+function reportDayText(days) {
+  let t = 'STORICO ALLENAMENTI PER GIORNO · ' + fmtFull(today()) + '\n';
+  days.forEach(x => { t += '\n' + rpDayTitle(x.d).toUpperCase() + (x.names.length ? ' (' + x.names.join(' + ') + ')' : '') + '\n'; x.rows.forEach(({ex, e}) => { t += '  ' + ex.n + ': ' + e.sets.map(s => rpSet(ex, s) + (s.note ? ' (' + s.note + ')' : '')).join(' · ') + '\n'; }); });
+  return t;
+}
+const rpBody = () => RPM === 'day' ? reportDayHtml(reportDays()) : reportHtml(reportData());
 function reportView() {
-  const data = reportData();
+  const mb = m => `<button class="chip ${RPM === m[0] ? 'on' : ''}" data-act="rpmode" data-m="${m[0]}">${m[1]}</button>`;
   modal(`<h2 style="padding-right:44px">Storico da stampare o condividere</h2>
+   <div class="chips modes wrap" style="padding-top:0">${[['day', '📅 Per giorno'], ['ex', '🏋️ Per esercizio']].map(mb).join('')}</div>
    <div class="sbar" style="padding:0 0 10px"><button class="ghost" data-act="rprint">🖨 Stampa / Salva PDF</button><button class="ghost" data-act="rshare">📤 Condividi</button><button class="ghost" data-act="rcopy">Copia testo</button></div>
-   <p class="vnote" style="margin:0 0 10px">“Stampa / Salva PDF”: nella finestra che si apre scegli <b>Salva come PDF</b> (su telefono: Condividi → Salva in File) e poi invialo a chi vuoi.</p>
-   <div class="rpbox">${reportHtml(data)}</div>`);
+   <p class="vnote" style="margin:0 0 10px">${RPM === 'day' ? 'Ogni giorno di allenamento, dal più recente, con gli esercizi fatti e le serie.' : 'Ogni esercizio, diviso per gruppo muscolare, con sotto le date e le serie.'} “Stampa / Salva PDF”: nella finestra che si apre scegli <b>Salva come PDF</b> (su telefono: Condividi → Salva in File) e poi invialo a chi vuoi.</p>
+   <div class="rpbox">${rpBody()}</div>`);
 }
 /* ---------- piano della settimana ---------- */
 function weekData() {
@@ -1406,9 +1430,9 @@ async function shareText(title, text) {
   try { await navigator.clipboard.writeText(text); flash('✓ Testo copiato: incollalo in un messaggio'); }
   catch (e) { modal(`<h2 style="padding-right:44px">Copia il testo</h2><textarea id="bk" readonly style="width:100%;height:50vh;font:12px monospace">${esc(text)}</textarea>`); $('#bk').select(); }
 }
-function reportPrint() { printHtml('Storico allenamenti', reportHtml(reportData())); }
+function reportPrint() { printHtml(RPM === 'day' ? 'Storico allenamenti per giorno' : 'Storico allenamenti', rpBody()); }
 async function reportShare(copyOnly) {
-  const text = reportText(reportData());
+  const text = RPM === 'day' ? reportDayText(reportDays()) : reportText(reportData());
   if (!copyOnly && navigator.share) { try { await navigator.share({title: 'Storico allenamenti', text}); return; } catch (e) { if (e && e.name === 'AbortError') return; } }
   try { await navigator.clipboard.writeText(text); flash('✓ Testo copiato: incollalo in un messaggio'); }
   catch (e) { modal(`<h2 style="padding-right:44px">Copia il testo</h2><textarea id="bk" readonly style="width:100%;height:50vh;font:12px monospace">${esc(text)}</textarea>`); $('#bk').select(); }
@@ -1731,7 +1755,7 @@ function settings() {
 </div>
    <div class="card"><h2>Video</h2><p>Elimina i video che hai aggiunto tu (file sul telefono e link) oppure togli i link ai video di riferimento (anche uno alla volta dentro ogni esercizio). Non tocca pesi e storico.</p>
    <p><button class="ghost danger" data-act="vwipe">🗑 Cancella tutti i miei video</button> <button class="ghost" data-act="vref">${DB.hideRef ? '👁 Mostra i video di riferimento' : '🙈 Togli tutti i video di riferimento'}</button>${DB.hideRef || Object.keys(DB.hiddenRef).length ? ' <button class="ghost" data-act="vrefall">↺ Ripristina i video tolti</button>' : ''}</p></div>
-   <div class="card"><h2>Storico in PDF</h2><p>Crea un foglio con tutti gli esercizi, i chili e le ripetizioni fatte, da stampare, salvare in PDF o condividere.</p><p><button class="ghost" data-act="report">📄 Apri storico</button></p></div>
+   <div class="card"><h2>Storico in PDF</h2><p>Crea un foglio con tutti gli esercizi, i chili e le ripetizioni fatte, <b>per giorno</b> (ogni data con gli esercizi di quel giorno) o <b>per esercizio</b> (ogni esercizio con sotto le date), da stampare, salvare in PDF o condividere.</p><p><button class="ghost" data-act="report">📄 Apri storico</button></p></div>
    ${sbOn() ? `<div class="card"><h2>☁️ Account online</h2><p class="vnote">${SB.user ? 'Collegato come <b>' + esc(SB.user.email) + '</b>' + (SB.choice ? ': <b>scelta dei dati in sospeso</b>, niente si salva online finché non scegli.' : ': i dati si salvano online.') : (accUser() ? 'In attesa di internet: i dati si salvano su questo telefono e vanno online appena torna la rete.' : 'Non collegato: i dati restano solo su questo telefono.')}</p><p><button class="ghost" data-act="sbopen">${SB.user ? 'Gestisci account' : 'Accedi o crea un account'}</button></p></div>` : ''}
    <div class="card"><h2>Il mio profilo</h2><p class="vnote">${profOk() ? esc(profTxt()) + '.' : 'Non ancora compilato.'}</p><p><button class="ghost" data-act="profopen">👤 ${profOk() ? 'Modifica' : 'Compila'} il profilo</button></p></div>
    <div class="card"><h2>Attrezzi disponibili</h2><p>Spegni gli attrezzi che non hai: i loro esercizi spariscono dalla libreria, dalle proposte e dai programmi pronti (quelli già nelle schede restano, segnalati). Powerrack Atletica SKS: safety, manubri, panca regolabile, jammer arms, doppia puleggia con corda/barra/maniglie/cavigliera, sbarra, parallele, Smith machine. Reformer (lettino Pilates): i suoi esercizi sono sempre in libreria, ma nelle proposte e nei programmi pronti entrano solo se scegli “Reformer” tra gli attrezzi.</p>${attlHtml()}</div>
@@ -1830,6 +1854,7 @@ document.addEventListener('click', e => {
   else if (a === 'logopick') { const f = $('#logofile'); f.onchange = () => setLogo(f.files[0]); f.click(); }
   else if (a === 'logoreset') { delete DB.logo; try { localStorage.removeItem(LOGO_KEY); } catch (e) {} save(); applyLogo(); logoMsg('Foto originale ripristinata'); }
   else if (a === 'report') reportView();
+  else if (a === 'rpmode') { RPM = b.dataset.m === 'ex' ? 'ex' : 'day'; try { localStorage.setItem('sks_rpmode', RPM); } catch (e) {} reportView(); }
   else if (a === 'week') weekView();
   else if (a === 'wiz') wizOpen(b.dataset.pid);
   else if (/^sb(login|signup|reset|newpass|keep|sync|logout)$/.test(a)) sbAct(a, b);
