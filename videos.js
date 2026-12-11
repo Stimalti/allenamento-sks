@@ -1,5 +1,19 @@
 /* Video di riferimento (solo link alla fonte originale: nessun video e' incluso nell'app). Tempi indicativi. */
 const VIDEOS = {
+"p-croci-spalle-alto": [
+{
+"u": "https://www.facebook.com/share/r/1AbnNUDGoX/",
+"n": "Maru Lekhal · «Pecho superserie»: cavi all’altezza delle spalle, chiusura verso l’alto per il petto alto a 0:00-0:06; superserie 7+7+7 a 0:29-0:42",
+"v": "172"
+}
+],
+"p-croci-spalle-diagonale": [
+{
+"u": "https://www.facebook.com/share/r/1AbnNUDGoX/",
+"n": "Maru Lekhal · «Pecho superserie»: cavi all’altezza delle spalle, chiusura in diagonale verso la pancia a 0:16-0:21; superserie 7+7+7 a 0:29-0:42",
+"v": "172"
+}
+],
 "b-lat-ginocchio-singolo-supina": [
 {
 "u": "https://www.facebook.com/share/r/1JYmZjZ4AB/",

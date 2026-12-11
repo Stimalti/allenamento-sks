@@ -3131,3 +3131,32 @@ Object.entries({'sm-panca':[[152.2,152.2],[80,180]], 'sm-incl':[[157.2,157.2],[5
     tipo: 'semi', fin: ['massa', 'tonificare']});
   delete e.nb; delete e.alt; delete e.vars; delete e.varsLabel; EX.push(e);
 })();
+
+/* ===== petto: due croci ai cavi all'altezza delle spalle dal reel di Maru Lekhal («Pecho superserie»): verso l'alto (petto alto, gomiti piegati) e in diagonale verso il basso ===== */
+(() => {
+  const b = EX.find(e => e.id === 'p-croci-petto'); if (!b) return;
+  const SS = 'Nel reel finiscono in una superserie 7+7+7 con i cavi sempre all’altezza delle spalle e senza pausa: 7 verso l’alto (mani davanti alla fronte), 7 in diagonale (mani davanti alla pancia) e 7 verso il basso (mani sotto l’ombelico, busto un po’ in avanti).';
+  const mk = o => { if (EX.some(e => e.id === o.id)) return; const e = Object.assign(JSON.parse(JSON.stringify(b)), {famRe: b.famRe}, o); delete e.alt; delete e.due; delete e.vars; delete e.varsLabel; EX.push(e); };
+  mk({id: 'p-croci-spalle-alto', n: 'Croci ai cavi dalle spalle verso l’alto, gomiti piegati (petto alto)', varName: 'Dalle spalle verso l’alto, gomiti piegati',
+    m: 'Petto alto (clavicolare), deltoidi anteriori', mm: 'grande pettorale (fascio clavicolare), deltoide anteriore, dentato anteriore, coracobrachiale',
+    hs: {a: [42, 2, 14], b: [-20, -22, 44], r: 52}, pole: [1, -.1, -.45],   /* gomiti alti e aperti, all'altezza delle spalle */ fr: [[95, 150, {t: 172}], [128, -160, {t: 174}]],
+    cap: ['Gomiti aperti all’altezza delle spalle e piegati a circa 90°: il petto si allunga', 'Mani unite davanti alla fronte: braccia chiuse in avanti e verso l’alto'],
+    set: 'Due cavi all’altezza delle spalle (circa 130-140 cm da terra), maniglie singole. Stai al centro tra le due torri, un piede avanti.',
+    pos: 'Busto dritto o appena inclinato in avanti, petto in fuori, spalle basse. Gomiti piegati a circa 90° e alti, quasi all’altezza delle spalle: l’angolo del gomito resta lo stesso per tutto il movimento.',
+    ese: ['Parti con i gomiti aperti all’altezza delle spalle e le mani poco davanti: senti il petto allungarsi.', 'Chiudi le braccia in avanti e verso l’alto, come ad abbracciare qualcosa sopra di te, fino a unire le mani davanti alla fronte.', 'Stringi la parte alta del petto 1 secondo, senza alzare le spalle.', 'Torna indietro lentamente fino a sentire di nuovo l’allungamento.'],
+    cue: 'Porta i gomiti verso l’alto e verso il centro, le mani seguono. Spalle basse, lontane dalle orecchie.',
+    why: 'Dal reel di Maru Lekhal («Pecho superserie»). Con i cavi all’altezza delle spalle e la chiusura verso l’alto, il movimento segue la direzione delle fibre della parte alta del petto (fascio clavicolare). È a metà tra una spinta e una croce: con i gomiti piegati carichi più che nelle croci a braccia quasi tese e la spalla resta comoda. ' + SS,
+    err: ['Alzare le spalle verso le orecchie (entra il trapezio)', 'Aprire e chiudere i gomiti cambiando l’angolo: diventa una spinta di tricipiti', 'Inarcare la schiena per salire', 'Peso troppo alto che toglie l’allungamento'],
+    tipo: 'iso', fin: ['massa', 'tonificare']});
+  mk({id: 'p-croci-spalle-diagonale', n: 'Croci ai cavi dalle spalle in diagonale verso il basso (petto medio)', varName: 'Dalle spalle in diagonale verso il basso',
+    m: 'Pettorali (parte media e bassa), deltoidi anteriori',
+    hs: {a: [70, 0, -14], b: [-20, 40, 50], r: 66}, fr: [[95, 95, {t: 170}], [30, -60, {t: 170}]],
+    cap: ['Braccia aperte all’altezza delle spalle, gomiti appena piegati', 'Mani unite davanti alla pancia, in diagonale verso il basso'],
+    set: 'Due cavi all’altezza delle spalle (circa 130-140 cm da terra), maniglie singole. Stai al centro tra le due torri, un piede avanti.',
+    pos: 'Busto appena inclinato in avanti, petto in fuori, spalle basse. Gomiti leggermente piegati e fissi.',
+    ese: ['Parti con le braccia aperte all’altezza delle spalle e senti il petto allungarsi.', 'Chiudi in arco in diagonale verso il basso, fino a unire le mani davanti alla pancia.', 'Stringi il petto 1 secondo.', 'Torna su lentamente fino all’allungamento.'],
+    cue: 'Le mani scendono in diagonale verso l’ombelico, i gomiti restano poco piegati e il petto resta alto.',
+    why: 'Dal reel di Maru Lekhal («Pecho superserie»). Con i cavi all’altezza delle spalle e la chiusura in diagonale verso la pancia lavori la parte media del petto, con un po’ di parte bassa: sta tra le croci all’altezza del petto e quelle dall’alto verso il basso. ' + SS,
+    err: ['Piegare troppo i gomiti (diventa una spinta)', 'Spalle che vanno in avanti alla chiusura', 'Curvare la schiena per scendere'],
+    tipo: 'iso', fin: ['massa', 'tonificare']});
+})();

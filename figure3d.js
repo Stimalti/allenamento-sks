@@ -401,7 +401,7 @@ const FIG3 = (() => {
     const hz = ex.hz || [0, 0];
     const hand3 = (A, S, sg) => {
       const xh = Math.abs(A.W[0] - cx), t = Math.max(0, Math.min(1, (SW + 12 - xh) / (SW + 12))), z = hsp ? hsp.R[2] : hz[0] + hz[1] * t;
-      const Wp = [A.W[0], A.W[1], z]; return {E: ik3([S[0], S[1], 0], Wp, UA, FA, [sg, .55, -.25], 'F' + sg, [A.E[0], A.E[1], z * .5 - 6]), W: Wp};
+      const Wp = [A.W[0], A.W[1], z]; return {E: ik3([S[0], S[1], 0], Wp, UA, FA, ex.pole ? [sg * ex.pole[0], ex.pole[1], ex.pole[2]] : [sg, .55, -.25], 'F' + sg, [A.E[0], A.E[1], z * .5 - 6]), W: Wp};
     };
     const R3 = hep ? hep.R : (ex.hz || hsp) && rig ? hand3(rA, Rs, 1) : {E: [rA.E[0], rA.E[1], 0], W: [rA.W[0], rA.W[1], 0]};
     const L3 = ex.one ? {E: [lA.E[0], lA.E[1], 0], W: [lA.W[0], lA.W[1], 0]} : hep ? hep.L : ((ex.hz || hsp) && rig ? hand3(lA, Ls, -1) : {E: [lA.E[0], lA.E[1], 0], W: [lA.W[0], lA.W[1], 0]});
