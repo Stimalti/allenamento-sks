@@ -55,6 +55,7 @@ function fixDB(d) { if (!d.notes || typeof d.notes !== 'object') d.notes = {}; i
     const add = L => { if (!Array.isArray(L) || L.some(x => x && x.e === 's-facepull')) return; const i = L.findIndex(x => x && x.e === 'b-row-cavo-larga-neutra'); if (i >= 0) L.splice(i + 1, 0, {e: 's-facepull', s: 3, r: '15-20', rec: '60 s'}); };
     if (d.seeds.ven164) { add(d.rt && d.rt.gA); add(d.freqMono && d.freqMono.rt && d.freqMono.rt.gA); } }
   if (!d.seeds.fa161) { d.seeds.fa161 = 1; d.fav['b-lat-maniglie-panca'] = 1; }
+  if (!d.seeds.fa174) { d.seeds.fa174 = 1; d.fav['b-lat-singolo'] = 1; }   /* lat machine a un braccio, chiesta tra i preferiti (reel di Kiitan Oke) */
   if (!d.seeds.fa173) { d.seeds.fa173 = 1; d.fav['p-pushdown-petto'] = 1; }   /* jackhammer push down (petto basso), chiesto tra i preferiti */
   if (!d.seeds.fa172) { d.seeds.fa172 = 1; d.fav['p-croci-spalle-alto'] = 1; }   /* croci dalle spalle verso l'alto (petto alto), chiesta tra i preferiti */   /* pulldown con due maniglie a presa neutra dal reel di Gymx Lean: tra i preferiti (una volta sola) */
   if (!d.seeds.fa145) { d.seeds.fa145 = 1; d.fav['b-rope-lat-panca'] = 1; }   /* pulldown alla corda seduto su panca dal reel di Marco Antonio Rebucci Filho: tra i preferiti (una volta sola) */

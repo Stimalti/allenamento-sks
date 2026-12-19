@@ -1,5 +1,12 @@
 /* Video di riferimento (solo link alla fonte originale: nessun video e' incluso nell'app). Tempi indicativi. */
 const VIDEOS = {
+"b-row-cavo-larga-prona": [
+{
+"u": "https://www.facebook.com/share/r/1CnLgVRhyT/",
+"n": "Kiitan Oke · «3D back»: rematore seduto con barra lunga e presa larga, gomiti lontani dal corpo, a 0:44-0:52",
+"v": "174"
+}
+],
 "p-pushdown-petto": [
 {
 "u": "https://www.facebook.com/share/r/1A887FcHcF/",
@@ -106,6 +113,11 @@ const VIDEOS = {
 }
 ],
 "b-lat-singolo": [
+{
+"u": "https://www.facebook.com/share/r/1CnLgVRhyT/",
+"n": "Kiitan Oke · «3D back»: lat machine a un braccio seduto, gomito che scende fino al fianco, a 0:18-0:28",
+"v": "174"
+},
 {
 "u": "https://www.facebook.com/share/r/1MbR3Cj4C3/",
 "n": "pulldown a un braccio in piedi, circa 0:50-0:59 (3x10 per lato)",
@@ -1227,6 +1239,11 @@ const VIDEOS = {
 }
 ],
 "b-row-jammer": [
+{
+"u": "https://www.facebook.com/share/r/1CnLgVRhyT/",
+"n": "Kiitan Oke · «3D back»: T-bar row con petto appoggiato, gomiti stretti ai fianchi, a 0:27-0:38",
+"v": "174"
+},
 {
 "u": "https://www.youtube.com/watch?v=xgzx3B9mD7w",
 "n": "Jammer row",

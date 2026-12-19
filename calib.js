@@ -3180,3 +3180,22 @@ Object.entries({'sm-panca':[[152.2,152.2],[80,180]], 'sm-incl':[[157.2,157.2],[5
     err: ['Gomiti stretti in avanti (diventa un pushdown per i tricipiti)', 'Spalle che salgono verso le orecchie', 'Piegarsi troppo in avanti per spingere con il peso del corpo', 'Barra lontana dal corpo']});
   delete e.alt; delete e.vars; delete e.varsLabel; delete e.fam; delete e.famRe; delete e.presaTxt; EX.push(e);
 })();
+/* ===== schiena: rematore al cavo basso seduto con barra lunga, presa larga prona e gomiti larghi, dal reel di Kiitan Oke («3D back») ===== */
+(() => {
+  const b = EX.find(e => e.id === 'b-row-cavo-larga-neutra'), r = EX.find(e => e.id === 'b-row-cavo'); if (!b || EX.some(e => e.id === 'b-row-cavo-larga-prona')) return;
+  const e = Object.assign(JSON.parse(JSON.stringify(b)), {famRe: r && r.famRe,
+    id: 'b-row-cavo-larga-prona', n: 'Rematore al cavo basso seduto con barra lunga, presa larga prona, gomiti larghi (parte alta e deltoidi posteriori)',
+    presa: 'pro', g2: ['spalle'], lat: 3.0, gz: 48,
+    fr: [[78, 78, {t: 168}], [-60, 95, {t: 182}]],
+    m: 'Trapezio medio, romboidi, deltoidi posteriori, parte alta della schiena',
+    mm: 'Trapezio medio e inferiore, romboidi, deltoide posteriore, sottospinato e piccolo rotondo, gran dorsale (fasci alti), bicipite brachiale',
+    cap: ['Braccia distese, presa larga prona sulla barra lunga, busto leggermente avanti', 'Barra al petto, gomiti larghi e alti, lontani dal corpo, scapole strette'],
+    trj: 'Le mani vanno in linea quasi orizzontale verso il petto, all’altezza dello sterno. I gomiti si allontanano dal corpo e salgono quasi all’altezza delle spalle.',
+    set: 'Cavo BASSO con la barra lunga dritta (quella della lat machine). Presa prona (palmi in giù), più larga delle spalle. Siediti davanti alla torre con i piedi appoggiati e le ginocchia leggermente flesse.',
+    pos: 'Schiena neutra, petto alto, busto fermo e quasi verticale a fine corsa. Spalle basse, lontane dalle orecchie.',
+    ese: ['Parti con le braccia distese e le scapole lasciate scivolare in avanti.', 'Tira la barra verso il petto allontanando i gomiti dal corpo: salgono larghi, quasi all’altezza delle spalle.', 'Stringi le scapole e porta indietro le spalle per 1 secondo.', 'Ritorna lentamente controllando il cavo.'],
+    cue: 'Gomiti lontani dal corpo e alti: tira con le spalle posteriori, non con le braccia. La barra arriva al petto, non alla pancia.',
+    why: 'Dal reel di Kiitan Oke («3D back»): è il terzo dei suoi tre movimenti, la tirata orizzontale a gomiti larghi. Con la presa prona larga e i gomiti lontani dal corpo il lavoro va alla parte alta della schiena (trapezio medio, romboidi) e ai deltoidi posteriori. È lo spessore che completa la larghezza della lat machine a un braccio e il rematore a gomiti stretti (T-bar), gli altri due movimenti del reel.',
+    err: ['Tirare alla pancia invece che al petto', 'Gomiti stretti ai fianchi (diventa un rematore per i dorsali)', 'Dondolare con il busto per tirare più peso', 'Spalle che salgono verso le orecchie']});
+  delete e.vars; delete e.varsLabel; EX.push(e);
+})();
