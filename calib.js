@@ -3160,3 +3160,23 @@ Object.entries({'sm-panca':[[152.2,152.2],[80,180]], 'sm-incl':[[157.2,157.2],[5
     err: ['Piegare troppo i gomiti (diventa una spinta)', 'Spalle che vanno in avanti alla chiusura', 'Curvare la schiena per scendere'],
     tipo: 'iso', fin: ['massa', 'tonificare']});
 })();
+/* ===== petto basso: «jackhammer push down» al cavo alto con barra, dal reel di @fitbeny (Fit Media Channel, «how to target Lower Chest») ===== */
+(() => {
+  const b = EX.find(e => e.id === 't-push-barra'); if (!b || EX.some(e => e.id === 'p-pushdown-petto')) return;
+  const e = Object.assign(JSON.parse(JSON.stringify(b)), {
+    id: 'p-pushdown-petto', n: 'Jackhammer push down al cavo alto con barra, gomiti larghi (pettorale basso)',
+    g: 'petto', g2: ['tricipiti', 'spalle'], prio: false, tipo: 'semi', fin: ['massa', 'tonificare'], presa: 'pro',
+    m: 'Pettorale basso, tricipiti, deltoidi anteriori',
+    mm: 'grande pettorale (fasci sternali e costali, cioè la parte bassa), tricipite brachiale, deltoide anteriore, piccolo pettorale, dentato anteriore',
+    gz: 28, lat: 3.0,
+    fr: [[-30, 105, {t: 168}], [8, 10, {t: 168}]],
+    cap: ['Barra al petto basso, gomiti larghi e alti ai lati', 'Braccia distese, barra davanti alle cosce'],
+    trj: 'La barra scende dritta e vicina al corpo, dal petto basso fino alle cosce. I gomiti partono larghi ai lati e si chiudono verso i fianchi solo alla fine, come quando spingi per salire dalle parallele.',
+    set: 'Cavo ALTO con barra dritta (meglio se con il perno che ruota) o barra V. Presa prona, poco più larga delle spalle. Stai in piedi di fronte alla torre, vicino al cavo: il cavo scende davanti al viso.',
+    pos: 'Piedi alla larghezza delle anche, ginocchia morbide, busto inclinato appena in avanti. Petto alto, spalle basse e lontane dalle orecchie.',
+    ese: ['Porta la barra al petto basso con i gomiti aperti ai lati, alti quasi come le spalle.', 'Spingi la barra dritta verso il basso, vicina al corpo, fino a braccia distese davanti alle cosce: i gomiti scendono dai lati, non da davanti.', 'Stringi il petto 1 secondo in basso.', 'Risali lentamente fino al petto, riaprendo i gomiti ai lati.'],
+    cue: 'Gomiti in fuori, non in avanti: spingi giù come per salire dalle parallele e senti lavorare il petto basso, non solo i tricipiti.',
+    why: 'Dal reel di @fitbeny (Fit Media Channel, «how to target Lower Chest»). È un pushdown fatto con il petto: con i gomiti aperti ai lati e il busto appena inclinato in avanti la spinta verso il basso è la stessa dei dip alle parallele, quindi lavora la parte bassa del pettorale. Se stringi i gomiti in avanti diventa un pushdown per i tricipiti.',
+    err: ['Gomiti stretti in avanti (diventa un pushdown per i tricipiti)', 'Spalle che salgono verso le orecchie', 'Piegarsi troppo in avanti per spingere con il peso del corpo', 'Barra lontana dal corpo']});
+  delete e.alt; delete e.vars; delete e.varsLabel; delete e.fam; delete e.famRe; delete e.presaTxt; EX.push(e);
+})();

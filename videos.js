@@ -1,5 +1,12 @@
 /* Video di riferimento (solo link alla fonte originale: nessun video e' incluso nell'app). Tempi indicativi. */
 const VIDEOS = {
+"p-pushdown-petto": [
+{
+"u": "https://www.facebook.com/share/r/1A887FcHcF/",
+"n": "@fitbeny · Fit Media Channel, «how to target Lower Chest»: jackhammer push down a 0:00-0:04; gomiti larghi invece che in avanti e busto appena inclinato a 0:20-0:30",
+"v": "173"
+}
+],
 "p-croci-spalle-alto": [
 {
 "u": "https://www.facebook.com/share/r/1AbnNUDGoX/",
