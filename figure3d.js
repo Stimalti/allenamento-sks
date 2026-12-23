@@ -13,7 +13,7 @@ const FIG3 = (() => {
     hang:{h:[150,150],t:180,th:6,sh:-28}, floor:{h:[112,210],t:180,th:90,sh:82,bench:'floor'}
   };
   const ST_PRIM = JSON.parse(JSON.stringify(ST));
-  const ST_RIG = JSON.parse(JSON.stringify(ST)); ST_RIG.seat.h = [120, 165]; ST_RIG.lie.h = [215, 172]; ST_RIG.kneel.h = [150, 168];
+  const ST_RIG = JSON.parse(JSON.stringify(ST)); ST_RIG.seat.h = [120, 165]; ST_RIG.lie.h = [215, 172]; ST_RIG.kneel.h = [150, 168]; ST_RIG.hang.h = [150, 146.6];
   function rigMode(on) { UA = on ? 35 : 36; FA = on ? 34 : 38; /* nel 3D il punto 'mano' e' l'attrezzo stretto nel pugno: gomito->pugno = 34 (polso a 28.5 + 5.5 dentro la mano) */ TH = on ? 46 : 52; SH = on ? 48 : 52; const src = on ? ST_RIG : ST_PRIM; Object.keys(src).forEach(k => { ST[k].h = src[k].h.slice(); }); }
   const KEYS = ['t','th','sh','tl','lift','ft','hd','ua','fa','ab','tw','zs','cu','sb','roll','lz','pitch','rlx','rly','th2','sh2','ft2','nk','nkl','nkr','cx','dbr'];   // nk/nkl/nkr = testa: flessione avanti (+) o indietro, inclinazione laterale, rotazione (gradi)   // rlx/rly = caviglia della gamba lontana fotogramma per fotogramma (piede sul carrello che scorre); th2/sh2/ft2 = angoli della gamba lontana quando si muove da sola (ex.leg2: footwork e ponte su una gamba)   // pitch = inclinazione di tutto il corpo (dopo il roll) attorno all'asse laterale: testa su/giù; roll = rotazione di tutto il corpo sull'asse lungo (gradi: 90 = sdraiato su un fianco), lz = spostamento laterale delle gambe   // sb = flessione laterale del busto (gradi, + verso destra)   // tw = rotazione del busto (gradi, + verso destra), zs = spostamento laterale delle mani, cu = flessione della colonna (il bacino resta fermo)
   const resolve = (ex, fr) => { const r = Object.assign({tl:58, lift:0, ft:0, hd:0, ab:0}, ST[ex.st], fr[2] || {}, {ua:fr[0], fa:fr[1]}); if (ex.st === 'inc' && ex.inc && !(fr[2] && fr[2].t !== undefined)) r.t = 270 - ex.inc; return r; };   // ex.inc = inclinazione della panca in gradi dall'orizzontale: il busto la segue
@@ -48,6 +48,7 @@ const FIG3 = (() => {
 
   /* ---- vettori 3D, IK del braccio con gomito che si apre di lato ---- */
   const vs = (a, b) => [a[0]-b[0], a[1]-b[1], a[2]-b[2]], va = (a, b) => [a[0]+b[0], a[1]+b[1], a[2]+b[2]], vm = (a, k) => [a[0]*k, a[1]*k, a[2]*k];
+  const sl3 = (v, k) => { const n = v.length - 1, x = Math.max(0, Math.min(1, k || 0)) * n, i = Math.min(Math.max(0, n - 1), Math.floor(x)), f = x - i, a = vn(v[i]), b = vn(v[Math.min(n, i + 1)]), om = Math.acos(Math.max(-1, Math.min(1, vd(a, b)))), so = Math.sin(om); return so < 1e-4 ? a : va(vm(a, Math.sin((1 - f) * om) / so), vm(b, Math.sin(f * om) / so)); };   // direzione interpolata sull'arco tra i fotogrammi
   const vl = a => Math.hypot(a[0], a[1], a[2]), vn = a => { const l = vl(a) || 1; return [a[0]/l, a[1]/l, a[2]/l]; };
   const vd = (a, b) => a[0]*b[0] + a[1]*b[1] + a[2]*b[2], vc = (a, b) => [a[1]*b[2]-a[2]*b[1], a[2]*b[0]-a[0]*b[2], a[0]*b[1]-a[1]*b[0]];
   // memoria del gomito per lato: il polo dell'IK viene miscelato con la posizione precedente, così il gomito non "salta" di lato
@@ -146,7 +147,7 @@ const FIG3 = (() => {
     const st = ex.benchSt || ST[ex.st].bench, h = ST[ex.st].h, c = '#8792a9', pad = '#4f5973', D = 40;
     const padBox = (a, b) => { P.push(box(a, b, 9, D, pad)); };
     if (st === 'ht') { padBox(pt3([56,190],0), pt3([140,190],0)); P.push(cyl(pt3([68,195],-12), pt3([68,FLOOR],-12), 2.5, c), cyl(pt3([128,195],12), pt3([128,FLOOR],12), 2.5, c)); }
-    else if (st === 'seat') { padBox(pt3([h[0]-26,h[1]+10],0), pt3([h[0]+46,h[1]+10],0)); padBox(pt3([h[0]-14,h[1]+8],0), pt3([h[0]-14,h[1]-74],0)); P.push(cyl(pt3([h[0]+8,h[1]+15],0), pt3([h[0]+8,FLOOR],0), 3, c)); }
+    else if (st === 'seat') { padBox(pt3([h[0]-26,h[1]+10],0), pt3([h[0]+46,h[1]+10],0)); padBox(pt3([h[0]-14,h[1]+8],0), pt3([h[0]-14,h[1]-(ex.bk || 74)],0)); P.push(cyl(pt3([h[0]+8,h[1]+15],0), pt3([h[0]+8,FLOOR],0), 3, c)); }
     else if (st === 'edge') { padBox(pt3([h[0]-76,h[1]+10],0), pt3([h[0]+44,h[1]+10],0)); P.push(cyl(pt3([h[0]-64,h[1]+15],-12), pt3([h[0]-64,FLOOR],-12), 2.5, c), cyl(pt3([h[0]+32,h[1]+15],12), pt3([h[0]+32,FLOOR],12), 2.5, c)); }   // seduto sul bordo di una panca piana, senza schienale
     else if (st === 'flat') { padBox(pt3([100,h[1]+11],0), pt3([250,h[1]+11],0)); P.push(cyl(pt3([120,h[1]+16],-12), pt3([120,FLOOR],-12), 2.5, c), cyl(pt3([230,h[1]+16],12), pt3([230,FLOOR],12), 2.5, c)); }
     else if (st === 'inc') { const a = [h[0]-4, h[1]+10]; padBox(pt3(a,0), pt3(add(a,88,270 - (ex.inc || 45)),0)); padBox(pt3([h[0]-20,h[1]+12],0), pt3([h[0]+44,h[1]+12],0)); P.push(cyl(pt3([h[0]+10,h[1]+17],0), pt3([h[0]+10,FLOOR],0), 3, c)); }
@@ -169,7 +170,7 @@ const FIG3 = (() => {
     return part === 'W' ? add(add(S, UA, q.ua), FA, q.fa) : part === 'K' ? K : part === 'S' ? S : part === 'H' ? H : part === 'F' ? add(A, 15, q.sh + 74 + q.ft) : A;   // F = avampiede (polpacci: si ruota sulla barra)
   }
   function anchorRef(ex, p) {   // la parte ex.ref.fix resta dov'era nel primo fotogramma: si sposta tutto il corpo (e con lui il carrello)
-    const f = ex.ref && ex.ref.fix; if (!f) return p;
+    const f = (ex.ref && ex.ref.fix) || ex.fix; if (!f) return p;
     const a0 = refPart(resolve(ex, ex.fr[0]), f), a1 = refPart(p, f);
     return Object.assign({}, p, {h: [p.h[0] + a0[0] - a1[0], p.h[1] + a0[1] - a1[1]]});
   }
@@ -222,7 +223,7 @@ const FIG3 = (() => {
   const tzSide = (an, sg) => an[1] < 60 ? 0 : 80 * sg;
   const ankleOf = q => [q.h[0] + TH * Math.sin(q.th * R) + SH * Math.sin(q.sh * R), q.h[1] + TH * Math.cos(q.th * R) + SH * Math.cos(q.sh * R)];
   function anchorFeet(ex, p, rig) {
-    if (!rig || !['stand', 'hinge'].includes(ex.st) || ex.legs || ex.cp === 'ankle' || ex.jump || ex.ref || ex.leg2) return p;   /* reformer: la parte ferma la decide ex.ref.fix */   // ex.jump: salto che si sposta (box jump), i piedi lasciano il punto di partenza
+    if (!rig || !['stand', 'hinge'].includes(ex.st) || ex.legs || ex.cp === 'ankle' || ex.jump || ex.ref || ex.leg2 || ex.fix || ex.toe || ex.ank) return p;   /* reformer: la parte ferma la decide ex.ref.fix */   // ex.jump: salto che si sposta (box jump), i piedi lasciano il punto di partenza
     const a0 = ankleOf(resolve(ex, ex.fr[0])), a1 = ankleOf(p);
     return Object.assign({}, p, {h: [p.h[0] + (a0[0] - a1[0]), p.h[1] + (a0[1] - a1[1])]});
   }
@@ -235,46 +236,97 @@ const FIG3 = (() => {
     t = Math.max(p.t - 45, Math.min(p.t + 45, t));
     return Object.assign({}, p, {t});
   }
+  /* ---- appoggi (solo col modello 3D) ----
+     ex.fix = parte del corpo che non si sposta ('K' ginocchia, 'S' spalle, 'A' caviglie): si muove il resto
+     ex.toe = [x, y]  punte dei piedi piantate a terra: gamba tesa, la caviglia ruota sull'avampiede (plank, flessioni)
+     ex.ank = [x, y, angolo del piede]  caviglia piantata: il ginocchio si piega quanto serve (ponte, hip thrust, step-up); ex.ank2 = gamba lontana (con ex.leg2)
+     ex.rtoe = [x, y]  punta del piede lontano piantata: con ex.rl la caviglia segue i fotogrammi, senza rl la gamba lontana e' tesa
+     ex.palm = [x, y] o un punto per fotogramma: palmi appoggiati (polso in quel punto, dita verso ex.pdir gradi: 90 avanti, 180 in su); ex.palmS = 'n' | 'f' solo un braccio
+     ex.hold3 = {h: [su, avanti, fuori], p: polo del gomito}: mani ferme rispetto al busto (alla testa, al petto), nelle coordinate del busto
+     ex.g3 = {n: {a: [caviglia...], p: [polo del ginocchio...], w: [direzione del piede...]}, f: ... | 'm' (specchio)}: gambe in 3D, un valore per fotogramma */
+  const FOOT = 25, angOf = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) / R;
+  function legTo(H, A, dirK) {   // ginocchio dal lato dirK (+1 = avanti rispetto alla linea anca-caviglia vista da destra)
+    const dx = A[0] - H[0], dy = A[1] - H[1], d0 = Math.hypot(dx, dy), d = Math.max(Math.min(d0, TH + SH - .3), Math.abs(TH - SH) + .5), a = (TH*TH - SH*SH + d*d) / (2*d), h = Math.sqrt(Math.max(0, TH*TH - a*a)), ux = dx / d0, uy = dy / d0;
+    const K = [H[0] + a*ux + dirK*h*uy, H[1] + a*uy - dirK*h*ux]; return {th: angOf(H, K), sh: angOf(K, d0 > d ? [H[0] + ux*d, H[1] + uy*d] : A)};
+  }
+  function toeLeg(H, T) {   // gamba tesa con la punta in T: caviglia all'incrocio tra il cerchio della gamba e quello del piede, dietro la punta
+    const L = TH + SH - .6, dx = T[0] - H[0], dy = T[1] - H[1], d = Math.min(Math.hypot(dx, dy), L + FOOT - .2), a = (L*L - FOOT*FOOT + d*d) / (2*d), h = Math.sqrt(Math.max(0, L*L - a*a)), ux = dx / Math.hypot(dx, dy), uy = dy / Math.hypot(dx, dy);
+    const c = [[H[0] + a*ux - h*uy, H[1] + a*uy + h*ux], [H[0] + a*ux + h*uy, H[1] + a*uy - h*ux]], A = c[0][1] < c[1][1] ? c[0] : c[1]; return Object.assign(legTo(H, A, 1), {A});
+  }
+  const keyAt = (v, k) => { if (!Array.isArray(v[0])) return v; const n = v.length - 1, x = Math.max(0, Math.min(1, k || 0)) * n, i = Math.min(n - 1, Math.floor(x)), f = x - i; return n < 1 ? v[0] : v[i].map((c, j) => c + (v[i + 1][j] - c) * f); };
+  function supports(ex, p, rig) {
+    if (!rig || !(ex.toe || ex.ank || ex.ank2)) return p;
+    const H = [p.h[0], p.h[1] - p.lift], o = {};
+    if (ex.toe) { const r = toeLeg(H, ex.toe); o.th = r.th; o.sh = r.sh; o.ft = angOf(r.A, ex.toe) - r.sh - 74; }
+    if (ex.ank) { const a = keyAt(ex.ank, p.k), r = legTo(H, a, ex.kdir || 1); o.th = r.th; o.sh = r.sh; o.ft = (a[2] ?? 74) - r.sh - 74; }
+    if (ex.ank2) { const a = keyAt(ex.ank2, p.k), r = legTo(H, a, ex.kdir || 1); o.th2 = r.th; o.sh2 = r.sh; o.ft2 = (a[2] ?? 74) - r.sh - 74; }
+    return Object.assign({}, p, o);
+  }
+  // il piede non entra mai nel pavimento: se la punta finirebbe sotto, il piede si stende (in ginocchio: dorso a terra) o si appiattisce
+  const footUpFloor = (A, F) => { if (F[1] <= 221 || A[1] >= 221) return F; const c = (221 - A[1]) / FOOT; if (c >= 1) return F; return [A[0] + FOOT * Math.sqrt(1 - c*c) * (F[0] >= A[0] ? 1 : -1), 221]; };
   function geoSide(ex, p, rig) {
-    p = verticalBar(ex, anchorFeet(ex, p, rig), rig); if (ex.ref) p = anchorRef(ex, p);
+    p = verticalBar(ex, anchorFeet(ex, p, rig), rig); if (ex.ref || (rig && ex.fix)) p = anchorRef(ex, p); p = supports(ex, p, rig);
     const P = [], B = rig ? [] : P, ZN = rig ? 25 : 17, ZF = -ZN, LN = rig ? 14 : 11, LF = -LN;
     const H = [p.h[0], p.h[1] - p.lift], Pm2 = p.cu ? add(H, p.tl * .5, p.t + p.cu) : null, S = Pm2 ? add(Pm2, p.tl * .5, p.t) : add(H, p.tl, p.t), head = add(S, 22, p.t);
-    const K = add(H, TH, p.th), A = add(K, SH, p.sh), foot = rig ? add(A, 25, p.sh + 90 + p.ft - 16) : add(A, 17, p.sh + 90 + p.ft);
+    const K = add(H, TH, p.th), A = add(K, SH, p.sh), foot = rig ? footUpFloor(A, add(A, 25, p.sh + 90 + p.ft - 16)) : add(A, 17, p.sh + 90 + p.ft);
     const sbr = (p.sb || 0) * R, SZ = Math.sin(sbr) * p.tl * .85; if (p.sb) { const dy = (1 - Math.cos(sbr)) * p.tl * .6; S[1] += dy; head[1] += dy; }   // flessione laterale: le spalle scendono e si spostano di lato
     const dyn = Math.sin(sbr) * ZN * 1.15;   /* flessione laterale: la spalla del lato verso cui ci si piega scende, l'altra sale */
-    const twr = (p.tw || 0) * R, ZS = (p.zs || 0) + SZ, SN = [S[0] - ZN * Math.sin(twr), S[1] + dyn, ZN * Math.cos(twr) + SZ], SF = [S[0] + ZN * Math.sin(twr), S[1] - dyn, -ZN * Math.cos(twr) + SZ];   // spalle ruotate dalla torsione del busto
+    const twr = (p.tw || 0) * R, ZS = (p.zs || 0) + SZ, fwd2 = dir(p.t - 90), SN = [S[0] - ZN * Math.sin(twr) * fwd2[0], S[1] - ZN * Math.sin(twr) * fwd2[1] + dyn, ZN * Math.cos(twr) + SZ], SF = [S[0] + ZN * Math.sin(twr) * fwd2[0], S[1] + ZN * Math.sin(twr) * fwd2[1] - dyn, -ZN * Math.cos(twr) + SZ];   // spalle ruotate dalla torsione del busto
     let E = add(S, UA, p.ua), W = add(E, FA, p.fa);
     let grip = ex.hand ? add(add(E, FA * .84, p.fa), rig ? 6 : 14, p.fa + p.hd) : W;   // polso flesso: l'impugnatura sta poco oltre il polso, nella direzione della mano
     const GZ0 = ex.gz ?? (rig ? (ex.eq === 'bar' ? 40 : ex.eq === 'hb' ? 30 : 30) : (ex.eq === 'bar' ? 27 : 21)), GZ = ex.gz2 !== undefined && p.k !== undefined ? GZ0 + (ex.gz2 - GZ0) * p.k : GZ0, presses = ['lie', 'inc'].includes(ex.st) || (ex.st === 'seat' && p.ua > 120), latW = ex.lat ?? (presses ? 2.1 : 1.0);
-    if (ex.eq === 'hb') { W = [150, 20]; grip = W;   // sbarra: il gomito va sempre davanti al busto (mai dietro), anche quando la mano e' esattamente sopra la spalla
+    if (ex.eq === 'hb') { W = [150, ex.hby ?? 20]; grip = W;   // sbarra: il gomito va sempre davanti al busto (mai dietro), anche quando la mano e' esattamente sopra la spalla
       const dx = W[0] - S[0], dy = W[1] - S[1], d0 = Math.hypot(dx, dy), d = Math.max(Math.abs(UA - FA) + .5, Math.min(d0, UA + FA - .5)), a0 = (UA*UA - FA*FA + d*d) / (2*d), hh = Math.sqrt(Math.max(0, UA*UA - a0*a0)), ux = dx / d0, uy = dy / d0;
       const c1 = [S[0] + a0*ux - hh*uy, S[1] + a0*uy + hh*ux], c2 = [S[0] + a0*ux + hh*uy, S[1] + a0*uy - hh*ux]; E = c1[0] >= c2[0] ? c1 : c2; }
     const pe = vn([E[0] - S[0], E[1] - S[1], 0]);
     let E3n, W3n, E3f, W3f, g3n, g3f;
     if (ex.eq === 'barh') { E = ik(S, H, UA, FA); W = H; grip = H; E3n = pt3(E, ZN); W3n = pt3(W, ZN); E3f = pt3(E, ZF); W3f = pt3(W, ZF); g3n = pt3(grip, ZN); g3f = pt3(grip, ZF); }
     else {
-      W3n = [W[0], W[1] + dyn, GZ + ZS]; E3n = ik3(SN, W3n, UA, FA, [pe[0], pe[1], latW], 'n', pt3(E, ZN + 6 * latW)); g3n = [grip[0], grip[1] + dyn, GZ + ZS];
-      if (ex.one && ex.fhip) { const hz = -(LN + (rig ? 9 : 7)); E3f = [(S[0] + H[0]) / 2 + 2, (S[1] - dyn + H[1]) / 2, ZF - (rig ? 16 : 12) + SZ * .5]; W3f = [H[0], H[1] - 6, hz + SZ * .15]; g3f = g3n; }   /* braccio libero: mano sul fianco, gomito in fuori */
-      else if (ex.one) { const Ef = add([S[0], S[1] - dyn], UA, 5), Wf = add(Ef, FA, 5); E3f = pt3(Ef, ZF + SZ); W3f = pt3(Wf, ZF + SZ); g3f = g3n; }
-      else { W3f = [W[0], W[1] - dyn, -GZ + ZS]; E3f = ik3(SF, W3f, UA, FA, [pe[0], pe[1], -latW], 'f', pt3(E, ZF - 6 * latW)); g3f = [grip[0], grip[1] - dyn, -GZ + ZS]; }
+      W3n = [W[0], W[1] + dyn, GZ + ZS]; g3n = [grip[0], grip[1] + dyn, GZ + ZS];
+      let Wf0 = [W[0], W[1] - dyn, -GZ + ZS], gf0 = [grip[0], grip[1] - dyn, -GZ + ZS];
+      if (rig && !['hb', 'dip', 'jam'].includes(ex.eq) && ex.sm !== true) {   // la mano non va oltre la lunghezza del braccio: si avvicina alla spalla (due mani sullo stesso attrezzo: insieme)
+        const mx = UA + FA - .4, near = (w, g, sh) => { const d = vs(w, sh), l = vl(d); if (l <= mx) return [w, g]; const m = vm(d, mx / l - 1); return [va(w, m), va(g, m)]; };
+        const pair = !ex.one && (GZ <= 14 || ex.eq === 'bar' || (ex.eq === 'cable' && !ex.due));
+        if (!pair) { [W3n, g3n] = near(W3n, g3n, SN); [Wf0, gf0] = near(Wf0, gf0, SF); }
+        else { const mid = vm(va(SN, SF), .5), c = vm(va(W3n, Wf0), .5), dv = vs(mid, c); let t = 0; while (t < .9 && Math.max(vl(vs(va(W3n, vm(dv, t)), SN)), vl(vs(va(Wf0, vm(dv, t)), SF))) > mx) t += .01; if (t > 0) { const m = vm(dv, t); W3n = va(W3n, m); g3n = va(g3n, m); Wf0 = va(Wf0, m); gf0 = va(gf0, m); } }
+      }
+      E3n = ik3(SN, W3n, UA, FA, [pe[0], pe[1], latW], 'n', pt3(E, ZN + 6 * latW));
+      if (ex.one && ex.fhip) { const hz = -(LN + (rig ? 9 : 7)); E3f = [(S[0] + H[0]) / 2 + 2, (S[1] - dyn + H[1]) / 2, ZF - (rig ? 16 : 12) + SZ * .5]; W3f = [H[0], H[1] - 6, hz + SZ * .15]; g3f = g3n; if (rig) E3f = ik3(SF, W3f, UA, FA, [-.25, 0, -1], 'f'); }   /* braccio libero: mano sul fianco, gomito in fuori */
+      else if (ex.one) { const So2 = rig ? [SF[0], SF[1]] : [S[0], S[1] - dyn], zf = rig ? SF[2] : ZF + SZ, Ef = add(So2, UA, 5), Wf = add(Ef, FA, 5); E3f = pt3(Ef, zf); W3f = pt3(Wf, zf); g3f = g3n; }
+      else { W3f = Wf0; g3f = gf0; E3f = ik3(SF, W3f, UA, FA, [pe[0], pe[1], -latW], 'f', pt3(E, ZF - 6 * latW)); }
     }
     if (ex.arm3) {   /* braccia date in 3D: [direzione spalla→gomito, direzione gomito→polso] (x lungo il busto, y verso il pavimento, z laterale) */
       const off = (b, d, L) => { const n = Math.hypot(d[0], d[1], d[2]) || 1; return [b[0] + d[0] / n * L, b[1] + d[1] / n * L, b[2] + d[2] / n * L]; };
-      if (ex.arm3.n) { E3n = off(SN, ex.arm3.n[0], UA); W3n = off(E3n, ex.arm3.n[1], FA); g3n = W3n; }
-      if (ex.arm3.f) { E3f = off(SF, ex.arm3.f[0], UA); W3f = off(E3f, ex.arm3.f[1], FA); g3f = W3f; }
+      const A3 = ex.arm3, seq = v => Array.isArray(v[0][0]) ? [sl3(v.map(x => x[0]), p.k), sl3(v.map(x => x[1]), p.k)] : v;   // una coppia di direzioni, oppure una coppia per fotogramma (arco nello spazio)
+      if (A3.n) { const v = seq(A3.n); E3n = off(SN, v[0], UA); W3n = off(E3n, v[1], FA); g3n = W3n; }
+      if (A3.f) { const v = A3.f === 'm' ? seq(A3.n).map(x => [x[0], x[1], -x[2]]) : seq(A3.f); E3f = off(SF, v[0], UA); W3f = off(E3f, v[1], FA); g3f = W3f; }
+    }
+    if (ex.hold3 && rig) {   // mani ferme rispetto al busto
+      const uT = dir(p.t), up3 = [uT[0], uT[1], 0], f3 = [fwd2[0] * Math.cos(twr), fwd2[1] * Math.cos(twr), Math.sin(twr)], o3 = [-fwd2[0] * Math.sin(twr), -fwd2[1] * Math.sin(twr), Math.cos(twr)];
+      const at = (v, sg) => va(va(vm(up3, v[0]), vm(f3, v[1])), vm(o3, v[2] * sg)), So = [S[0], S[1], SZ], h = keyAt(ex.hold3.h, p.k), q3 = keyAt(ex.hold3.p || [.2, .3, 1], p.k);
+      W3n = va(So, at(h, 1)); E3n = ik3(SN, W3n, UA, FA, at(q3, 1), 'n'); g3n = W3n; if (!ex.one) { W3f = va(So, at(ex.hold3.hf || h, -1)); E3f = ik3(SF, W3f, UA, FA, at(q3, -1), 'f'); g3f = W3f; }
+      grip = [W3n[0], W3n[1]];
+    }
+    let tipN = ex.hand, tipF = ex.hand && !ex.one;
+    if (ex.palm && rig) {   // palmi piantati: il polso non si muove, il gomito si adatta
+      const pm = keyAt(ex.palm, p.k), F2 = FA * .84, pd = dir(ex.pdir ?? 90), pu = vn([pe[0], pe[1], 0]), put = (Sx, sg, key) => {
+        const Pw = [pm[0], pm[1], sg * GZ], Ex = ik3(Sx, Pw, UA, F2, [pu[0], pu[1], sg * latW], key), v = vs(Pw, Ex); return [Ex, va(Ex, vm(v, 1 / .84)), [Pw[0] + pd[0] * 8, Pw[1] + pd[1] * 8, Pw[2]]]; };
+      if (ex.palmS !== 'f') { [E3n, W3n, g3n] = put(SN, 1, 'n'); tipN = true; }
+      if (ex.palmS !== 'n') { [E3f, W3f, g3f] = put(SF, -1, 'f'); tipF = true; }
     }
     benchPrims(P, ex);
     // gamba lontana
     let K2, A2, f2;
-    const fl = rig ? (a => add(a, 25, 74)) : (a => add(a, 17, 90));
+    const fl = rig ? (a => { if (!ex.rtoe) return footUpFloor(a, add(a, 25, 74)); const d = angOf(a, ex.rtoe); return add(a, 25, d); }) : (a => add(a, 17, 90));
     const rl = p.rlx ? [p.rlx, p.rly] : ex.rl;
-    if (ex.leg2) { K2 = add(H, TH, p.th2); A2 = add(K2, SH, p.sh2); f2 = rig ? add(A2, 25, p.sh2 + 74 + (p.ft2 || 0)) : add(A2, 17, p.sh2 + 90); }
+    if (ex.leg2) { K2 = add(H, TH, p.th2); A2 = add(K2, SH, p.sh2); f2 = rig ? footUpFloor(A2, add(A2, 25, p.sh2 + 74 + (p.ft2 || 0))) : add(A2, 17, p.sh2 + 90); }
+    else if (ex.rtoe && !rl) { const r = toeLeg(H, ex.rtoe); K2 = add(H, TH, r.th); A2 = add(K2, SH, r.sh); f2 = ex.rtoe; }
     else if (rl) { K2 = ik(H, rl, TH, SH); A2 = rl; f2 = fl(A2); }
     else if (ex.sup) { K2 = add(H, TH, 0); A2 = add(K2, SH, 0); f2 = fl(A2); }
     else { K2 = K; A2 = A; f2 = foot; }
-    const amt0 = Math.min(1, Math.abs(p.th) / 80), kz0 = (ex.ko || 0) * amt0, lz = p.lz || 0;
+    const amt0 = Math.min(1, Math.abs(p.th) / 80), kz0 = (ex.ko || 0) * amt0, lz = p.lz || 0, planted = rig && ex.ko && ['stand', 'hinge'].includes(ex.st) && !ex.rl && !ex.sup && !ex.leg2 && !ex.legs, stz = ex.stance ?? (ex.ko || 0) * .6;   // ex.stance: quanto stanno larghi i piedi
     leg(B, H, K2, A2, f2, SKF, '#1f2742', (ex.rl || ex.sup || ex.leg2) ? LF : [LF, LF - kz0, LF - kz0 * .6, LF - kz0 * 1.25]);
-    if (ex.ref) refPrims(P, ex, {H, S, K, A, K2, A2, straps: ex.cp === 'ankle' ? [pt3(A, LN), pt3(A2, LF)] : ex.eq === 'cable' ? [g3n].concat(ex.one ? [] : [g3f]) : []});
+    if (ex.ref) refPrims(P, ex, {H, S, K, A, K2, A2, straps: ex.cp === 'ankle' ? [pt3(A, ex.sz ?? LN), pt3(A2, -(ex.sz ?? LN))] : ex.eq === 'cable' ? [g3n].concat(ex.one ? [] : [g3f]) : []});
     // braccio lontano
     arm(B, pt3(S, ZF), E3f, W3f, SKF);
     // tronco: bacino (pantaloncini), addome e torace (canotta), collo, testa, capelli
@@ -287,7 +339,7 @@ const FIG3 = (() => {
     B.push(sph(pt3([head[0] + 1.5, head[1] + 1.5], 0), 10.6, SK));
     B.push(sph(pt3([head[0] - 2.6, head[1] - 2.8], 0), 11.6, HAIR));
     // gamba vicina e braccio vicino
-    const amt = Math.min(1, Math.abs(p.th) / 80), kz = (ex.ko || 0) * amt, cx = p.cx || 0;   /* cx: la gamba vicina si incrocia verso l'altro lato (ginocchio dietro l'altro ginocchio) */
+    const amt = Math.min(1, Math.abs(p.th) / 80), kz = (ex.ko || 0) * amt, cx = p.cx || 0, zK = planted ? stz * .5 + Math.max(0, (ex.ko || 0) - stz * .5) * amt : kz, zA = planted ? stz : kz * .6, zT = planted ? stz + (ex.ko || 0) * .6 : kz * 1.25;   /* cx: la gamba vicina si incrocia verso l'altro lato (ginocchio dietro l'altro ginocchio) */
     leg(B, H, K, A, foot, SK, SHO, [LN, LN + kz + cx, LN + kz * .6 + cx, LN + kz * 1.25 + cx]);
     arm(B, pt3(S, ZN), E3n, W3n, SK);
     if (ex.hand) B.push(seg(W3n, g3n, 3.6, 3.2, SK));
@@ -315,15 +367,15 @@ const FIG3 = (() => {
     } else if (ex.eq === 'db') {
       const zs = ex.one ? [ZN] : [ZN, ZF];
       if (ex.dbn) {   // ex.dbn: manubri paralleli al busto e affiancati (presa neutra, squeeze press): l'asse e' perpendicolare all'avambraccio, nel piano laterale
-        const u = [Math.sin((p.fa + 90) * R), Math.cos((p.fa + 90) * R)], at = k => [grip[0] + u[0] * k, grip[1] + u[1] * k];
-        zs.forEach(zz => { const z = zz === ZN ? GZ : -GZ; P.push(cyl(pt3(at(-9), z), pt3(at(9), z), 2.2, STEEL), cyl(pt3(at(-11), z), pt3(at(-5), z), 7.4, BLK), cyl(pt3(at(5), z), pt3(at(11), z), 7.4, BLK)); });
+        const u = [Math.sin((p.fa + 90) * R), Math.cos((p.fa + 90) * R)], at0 = (g, k) => [g[0] + u[0] * k, g[1] + u[1] * k];
+        zs.forEach(zz => { const g = zz === ZN ? g3n : g3f, z = g[2], at = k => at0(g, k); P.push(cyl(pt3(at(-9), z), pt3(at(9), z), 2.2, STEEL), cyl(pt3(at(-11), z), pt3(at(-5), z), 7.4, BLK), cyl(pt3(at(5), z), pt3(at(11), z), 7.4, BLK)); });
       } else if (ex.dba !== undefined || ex.dbrot) {   // ex.dba: manubrio inclinato (gradi): 0 = di traverso (presa supina), 90 = come dbn (martello); 45 = presa a 45°, estremita' esterna piu' alta. ex.dbrot: angolo per fotogramma (p.dbr, prono-supinazione: 0 supina, 90 martello, 180 prona). ex.dbh: il manubrio segue anche la flessione del polso
         const fa2 = p.fa + (ex.dbh ? p.hd || 0 : 0), u = [Math.sin((fa2 + 90) * R), Math.cos((fa2 + 90) * R)], a = (ex.dbrot ? p.dbr : ex.dba) * R;
-        zs.forEach(zz => { const z = zz === ZN ? GZ : -GZ, sz = zz === ZN ? 1 : -1, at = k => [grip[0] + u[0] * Math.sin(a) * k, grip[1] + u[1] * Math.sin(a) * k, z + sz * Math.cos(a) * k];
+        zs.forEach(zz => { const g = zz === ZN ? g3n : g3f, z = g[2], sz = zz === ZN ? 1 : -1, at = k => [g[0] + u[0] * Math.sin(a) * k, g[1] + u[1] * Math.sin(a) * k, z + sz * Math.cos(a) * k];
           P.push(cyl(at(-9), at(9), 2.2, STEEL), cyl(at(-11), at(-5), 7.4, BLK), cyl(at(5), at(11), 7.4, BLK)); });
-      } else zs.forEach(zz => { const z = zz === ZN ? GZ : -GZ; P.push(cyl(pt3(grip, z - 9), pt3(grip, z + 9), 2.2, STEEL), cyl(pt3(grip, z - 11), pt3(grip, z - 5), 7.4, BLK), cyl(pt3(grip, z + 5), pt3(grip, z + 11), 7.4, BLK)); });
+      } else zs.forEach(zz => { const g = zz === ZN ? g3n : g3f, z = g[2]; P.push(cyl(pt3(g, z - 9), pt3(g, z + 9), 2.2, STEEL), cyl(pt3(g, z - 11), pt3(g, z - 5), 7.4, BLK), cyl(pt3(g, z + 5), pt3(g, z + 11), 7.4, BLK)); });
     } else if (ex.eq === 'hb') {
-      P.push(cyl(pt3([150, 20], -62), pt3([150, 20], 62), 3, STEEL), cyl(pt3([150, 20], -62), pt3([150, FLOOR], -62), 4, TW), cyl(pt3([150, 20], 62), pt3([150, FLOOR], 62), 4, TW));
+      const by = ex.hby ?? 20; P.push(cyl(pt3([150, by], -62), pt3([150, by], 62), 3, STEEL), cyl(pt3([150, by], -62), pt3([150, FLOOR], -62), 4, TW), cyl(pt3([150, by], 62), pt3([150, FLOOR], 62), 4, TW));
     } else if (ex.eq === 'dip') {   // parallele per i dip: due barre all'altezza delle mani, ai lati del corpo
       const y = ex.dipY || 131; [-GZ, GZ].forEach(z => { P.push(cyl(pt3([112, y], z), pt3([196, y], z), 2.6, STEEL), cyl(pt3([120, y], z), pt3([120, FLOOR], z), 3.2, TW), cyl(pt3([188, y], z), pt3([188, FLOOR], z), 3.2, TW)); });
     } else if (ex.eq === 'pad') {
@@ -343,18 +395,30 @@ const FIG3 = (() => {
       const fT = Wv(...fw2(p.t - 90)), up = W3(pt3(S, SZ)).sub(W3(pt3(H, 0))).normalize(), fwd = a => Wv(...fw2(a + 90));
       const fS = (Sx, Ex, Wx, fb) => bendFront(W3(Sx), W3(Ex), W3(Wx), fb);
       const aimF = (a, b) => { const d = W3(b).sub(W3(a)).normalize(); return Wv(-d.y, d.x, 0); };
-      const thF = Wv(...fw2(p.th + 90)), shF = Wv(...fw2(p.sh + 90)), up0 = Wv(0, 1, 0);
+      const thF = Wv(...fw2(p.th + 90)), shF = Wv(...fw2(p.sh + 90)), up0 = Wv(0, 1, 0), thF2 = Wv(...fw2(angOf(H, K2) + 90)), shF2 = Wv(...fw2(angOf(K2, A2) + 90));
       const sFar = ex.one ? 5 : p.ua, fFar = ex.one ? 5 : p.fa;
+      const far1 = ex.rl || ex.sup || ex.leg2 || ex.rtoe;
       const J = {H: W3(pt3(H, 0)), S: W3(pt3(S, SZ)), up, front: fT, Pm: Pm2 ? W3(pt3(Pm2, 0)) : null, frontCh: p.tw ? fT.clone().applyAxisAngle(up, -twr) : null,
         sh: {R: W3(SN), L: W3(SF)}, el: {R: W3(E3n), L: W3(E3f)}, wr: {R: W3(W3n), L: W3(W3f)},
         armF: {R: fS(SN, E3n, W3n, fwd(p.ua)), L: fS(SF, E3f, W3f, fwd(sFar))},
         presa: ex.presa, psr: ex.dbrot ? p.dbr : undefined,
-        hip: {R: W3(pt3(H, LN)), L: W3(pt3(H, LF))}, kn: {R: W3(pt3(K, LN + kz + lz + cx)), L: W3(pt3(K2, ((ex.rl || ex.sup || ex.leg2) ? LF : LF - kz0) + lz))}, an: {R: W3(pt3(A, LN + kz * .6 + lz * 1.3 + cx)), L: W3(pt3(A2, ((ex.rl || ex.sup || ex.leg2) ? LF : LF - kz0 * .6) + lz * 1.3))},
-        toe: {R: W3(pt3(foot, LN + kz * 1.25 + lz * 1.3 + cx)), L: W3(pt3(f2, ((ex.rl || ex.sup || ex.leg2) ? LF : LF - kz0 * 1.25) + lz * 1.3))}, legF: {R: thF, L: ex.leg2 ? Wv(...fw2(p.th2 + 90)) : (ex.rl || ex.sup) ? Wv(1, 0, 0) : thF}, legFL: {R: shF, L: ex.leg2 ? Wv(...fw2(p.sh2 + 90)) : (ex.rl || ex.sup) ? Wv(1, 0, 0) : shF},
+        hip: {R: W3(pt3(H, LN)), L: W3(pt3(H, LF))}, kn: {R: W3(pt3(K, LN + zK + lz + cx)), L: W3(pt3(K2, (far1 ? LF : LF - zK) + lz))}, an: {R: W3(pt3(A, LN + zA + lz * 1.3 + cx)), L: W3(pt3(A2, (far1 ? LF : LF - zA) + lz * 1.3))},
+        toe: {R: W3(pt3(foot, LN + zT + lz * 1.3 + cx)), L: W3(pt3(f2, (far1 ? LF : LF - zT) + lz * 1.3))}, legF: {R: thF, L: far1 ? thF2 : thF}, legFL: {R: shF, L: far1 ? shF2 : shF},
         footUp: {R: aimF(A, foot), L: aimF(A2, f2)}};
       const holds = ['bar', 'db', 'jam', 'hb', 'dip'].includes(ex.eq) || (ex.eq === 'cable' && ex.cp !== 'ankle');
       if (holds) { J.obj = {R: W3(g3n)}; if (!ex.one) J.obj.L = W3(g3f); }
-      if (ex.hand) J.tip = {R: W3(g3n), L: W3(g3f)};   // polso flesso/esteso: la mano punta verso l'impugnatura
+      if (tipN || tipF) { J.tip = {}; if (tipN) J.tip.R = W3(g3n); if (tipF) J.tip.L = W3(g3f); }   // polso flesso/esteso: la mano punta verso l'impugnatura (o sta appoggiata di palmo)
+      if (ex.ko && !ex.g3) [['R', 1], ['L', -1]].forEach(([sd, sg]) => { if (sd === 'L' && far1) return; const hp = [H[0], H[1], sg * LN], a3 = [A[0], A[1], sg * (LN + zA) + lz * 1.3], md = vm(va(hp, a3), .5), pl = vs([K[0], K[1], sg * (LN + zK) + lz], md); if (vl(pl) > 2) J.kn[sd] = W3(ik3(hp, a3, TH, SH, pl)); });
+      ['R', 'L'].forEach((sd, i) => {   // mano libera che arriva a terra: si appoggia di palmo, le dita non entrano nel pavimento
+        if ((J.obj && J.obj[sd]) || (J.tip && J.tip[sd])) return; const w = J.el[sd].clone().lerp(J.wr[sd], .84), u = J.wr[sd].clone().sub(J.el[sd]).normalize(); if (w.y + u.y * .216 > .012 || w.y < .012) return;
+        const dy = .012 - w.y, h = Math.sqrt(Math.max(0, .216 * .216 - dy * dy)), f = Wv(u.x, 0, u.z); if (f.length() < .12) f.add(Wv(.25, 0, 0)); f.normalize(); J.tip = J.tip || {}; J.tip[sd] = w.clone().add(Wv(f.x * h, dy, f.z * h)); });
+      if (ex.g3) {   // gambe in 3D: caviglia, lato del ginocchio e direzione del piede
+        const leg3 = (g, sg, sd) => { const hp = [H[0], H[1], sg * LN], m = v => [v[0], v[1], v[2] * (ex.g3.f === 'm' && sd === 'L' ? -1 : 1)], a = m(keyAt(g.a, p.k)), pl = m(sl3([].concat(Array.isArray(g.p[0]) ? g.p : [g.p]), p.k)), w = m(sl3([].concat(Array.isArray(g.w[0]) ? g.w : [g.w]), p.k));
+          const k3 = ik3(hp, a, TH, SH, pl), dl = vs(a, hp), a2 = vl(dl) > TH + SH - .5 ? va(hp, vm(vn(dl), TH + SH - .5)) : a, u = vn(vs(k3, hp)), v = vn(vs(a2, k3)), pr = (x, ax) => vs(x, vm(ax, vd(x, ax))), V = x => Wv(x[0], -x[1], x[2]);
+          const n1 = pr(vm(v, -1), u), n2 = pr(u, v), fb = pr(pl, u); J.hip[sd] = W3(hp); J.kn[sd] = W3(k3); J.an[sd] = W3(a2); J.toe[sd] = W3(va(a2, vm(w, FOOT)));
+          J.legF[sd] = V(vn(vl(n1) > .12 ? n1 : fb)); J.legFL[sd] = V(vn(vl(n2) > .12 ? n2 : pr(pl, v))); J.footUp[sd] = V(vn(pr(vm(v, -1), w))); };
+        if (ex.g3.n) leg3(ex.g3.n, 1, 'R'); if (ex.g3.f) leg3(ex.g3.f === 'm' ? ex.g3.n : ex.g3.f, -1, 'L');
+      }
       if (p.roll) {   /* rotazione di tutto il corpo attorno all'asse bacino→spalle (es. plank laterale: 90° = sdraiato sul fianco) */
         const r = p.roll * R, ax = J.up.clone(), O = J.H.clone(), rp = v => v ? v.sub(O).applyAxisAngle(ax, r).add(O) : v, rd = v => v ? v.applyAxisAngle(ax, r) : v;
         J.S = rp(J.S); J.Pm = rp(J.Pm); J.front = rd(J.front); J.frontCh = rd(J.frontCh);
@@ -550,6 +614,21 @@ const FIG3 = (() => {
         for (let i = 0; i < L.length - 1; i++) { const a = V(L[i]), b = V(L[i + 1]), d = b.clone().sub(a), len = d.length(); if (len < 1e-4) continue; const c = new THREE.Mesh(gCylR(1), tMat); c.position.copy(a).add(b).multiplyScalar(.5); c.quaternion.setFromUnitVectors(up, d.normalize()); c.scale.set(.9 / S3, len, .9 / S3); c.renderOrder = 20; trail.add(c); }
       });
     }
+    // inquadratura: testa, mani e piedi restano visibili per tutto il movimento (si allontana e si centra solo se serve)
+    function autoFrame() {
+      if (!rigInst || !o.ct) return; resize(); const pts = [];
+      for (let i = 0; i <= 12; i++) { const k = i / 12, pp = poseAt(k); pp.showM = false; if (ex.lin && o.lw) linearize(pp, k); const J = geo(ex, pp, true).J; if (!J) continue;
+        pts.push(J.S.clone().addScaledVector(J.up, .066).addScaledVector(J.neckUp || J.up, .37)); ['L', 'R'].forEach(s => { pts.push(J.toe[s].clone(), J.wr[s].clone().add(J.wr[s].clone().sub(J.el[s]).normalize().multiplyScalar(J.obj ? .05 : .13))); }); }
+      ikReset(); o.lastUa = undefined; const ct = o.ct.slice(), tg = Math.tan(16 * Math.PI / 180);
+      for (let n = 0; n < 60; n++) {
+        cam.position.set(ct[0] + Math.sin(o.base) * Math.cos(o.el2) * ct[2], ct[1] + .05 + Math.sin(o.el2) * ct[2] * .6, Math.cos(o.base) * Math.cos(o.el2) * ct[2]); cam.lookAt(ct[0], ct[1], 0); cam.updateMatrixWorld();
+        let x0 = 9, x1 = -9, y0 = 9, y1 = -9; pts.forEach(v => { const q2 = v.clone().project(cam); x0 = Math.min(x0, q2.x); x1 = Math.max(x1, q2.x); y0 = Math.min(y0, q2.y); y1 = Math.max(y1, q2.y); });
+        if (x0 > -.96 && x1 < .96 && y0 > -.96 && y1 < .93) break;
+        if (y1 > .93 || y0 < -.96) ct[1] += (y0 + y1) / 2 * ct[2] * tg * .5; if (x0 < -.96 || x1 > .96) ct[0] += (x0 + x1) / 2 * ct[2] * tg * cam.aspect * Math.cos(o.base) * .5;
+        ct[2] *= 1.015;
+      }
+      o.ct = ct;
+    }
     // traiettoria della mano in linea retta (panca, military...): la posizione del polso si interpola in linea
     // e le braccia si adattano con un IK piano, così il bilanciere non disegna un arco
     const sOf = p => ex.v === 'f' ? [175, (ex.st === 'seat' ? 107 : 62) + 4] : add([p.h[0], p.h[1] - p.lift], p.tl, p.t);
@@ -561,7 +640,7 @@ const FIG3 = (() => {
       const [sg, kk] = segOf(k), S = sOf(pp), W0 = o.lw[sg].W, W1 = o.lw[sg + 1].W, Wt = [W0[0] + (W1[0] - W0[0]) * kk, W0[1] + (W1[1] - W0[1]) * kk];
       const dx = Wt[0] - S[0], dy = Wt[1] - S[1]; let d = Math.min(Math.hypot(dx, dy), UA + FA - .5); d = Math.max(d, Math.abs(UA - FA) + .5);
       const base = Math.atan2(dx, dy) / R, cosA = Math.max(-1, Math.min(1, (UA * UA + d * d - FA * FA) / (2 * UA * d))), A = Math.acos(cosA) / R;
-      const Er = o.lastUa === undefined ? add(S, UA, pp.ua) : add(S, UA, o.lastUa), ea = add(S, UA, base + A), eb = add(S, UA, base - A);   // il gomito resta sul ramo del fotogramma precedente: niente salti
+      const Er = add(S, UA, o.lastUa === undefined ? pp.ua + 3 * Math.sign(pose[sg + 1].ua - pose[sg].ua) * (kk < .02 ? 1 : 0) : o.lastUa), ea = add(S, UA, base + A), eb = add(S, UA, base - A);   // il gomito resta sul ramo del fotogramma precedente: niente salti
       const ua = Math.hypot(ea[0] - Er[0], ea[1] - Er[1]) <= Math.hypot(eb[0] - Er[0], eb[1] - Er[1]) ? base + A : base - A, E = add(S, UA, ua);
       o.lastUa = ua; pp.ua = ua; pp.fa = Math.atan2(Wt[0] - E[0], Wt[1] - E[1]) / R;
     }
@@ -657,7 +736,7 @@ const FIG3 = (() => {
         const xs = [1, 0].map(k => { const pp = poseAt(k); pp.showM = false; if (ex.lin && o.lw) linearize(pp, k); const pr = geo(ex, pp, !!rigInst); return pr && pr.gp ? pr.gp[0] : null; }).filter(x => x !== null);
         ikReset(); o.lastUa = undefined; if (xs.length) ex._rx = (xs[0] + xs[xs.length - 1]) / 2;
       }
-      buildTrail();
+      buildTrail(); autoFrame();
       if (rigInst) { scene.add(rigInst.root); rigInst.meshes.forEach(m => { m.castShadow = true; }); o.rig = rigInst; }
       o.raf = requestAnimationFrame(frame);
     })();

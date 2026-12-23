@@ -3199,3 +3199,170 @@ Object.entries({'sm-panca':[[152.2,152.2],[80,180]], 'sm-incl':[[157.2,157.2],[5
     err: ['Tirare alla pancia invece che al petto', 'Gomiti stretti ai fianchi (diventa un rematore per i dorsali)', 'Dondolare con il busto per tirare più peso', 'Spalle che salgono verso le orecchie']});
   delete e.vars; delete e.varsLabel; EX.push(e);
 })();
+
+/* ===== v175: controllo di TUTTI i movimenti, esercizio per esercizio =====
+   Misurate le articolazioni in 41 istanti di ogni movimento e guardati i fotogrammi. Qui le pose rifatte; gli appoggi (mani, piedi, ginocchia ferme) li tiene il motore 3D: vedi "appoggi" in figure3d.js. */
+(() => {
+  const R = Math.PI / 180, d = a => [Math.sin(a * R), Math.cos(a * R)], an = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) / R, r1 = x => Math.round(x * 10) / 10;
+  const S = (h, t) => [h[0] + 58 * d(t)[0], h[1] + 58 * d(t)[1]];
+  /* angoli di braccio e avambraccio per portare la mano da s (spalla) a w; g = -1 gomito dietro/in basso, +1 gomito avanti/in alto */
+  const arm = (s, w, g) => { const L = Math.max(1.6, Math.min(68.6, Math.hypot(w[0] - s[0], w[1] - s[1]))), b = an(s, w), A = Math.acos(Math.max(-1, Math.min(1, (1225 + L * L - 1156) / (70 * L)))) / R, ua = b + g * A, e = [s[0] + 35 * d(ua)[0], s[1] + 35 * d(ua)[1]], t = [s[0] + L * d(b)[0], s[1] + L * d(b)[1]]; return [ua, an(e, t)]; };
+  /* fotogrammi: [h, t, mano (punto) | [ua, fa] con g undefined, g, altro]; gli angoli seguono la via piu' corta */
+  const frs = l => { let p = null; return l.map(([h, t, w, g, o]) => { let a = g === undefined || g === null ? w.slice() : arm(S(h, t), w, g); if (p) a = a.map((x, i) => { while (x - p[i] > 180) x -= 360; while (x - p[i] < -180) x += 360; return x; }); p = a; return [r1(a[0]), r1(a[1]), Object.assign({h, t}, o || {})]; }); };
+  /* punto nelle coordinate del busto: su lungo la schiena, av davanti */
+  const tp = (h, t, su, av) => { const s = S(h, t), u = d(t), f = d(t - 90); return [s[0] + u[0] * su + f[0] * av, s[1] + u[1] * su + f[1] * av]; };
+  const set = (ids, o, rm) => ids.split(' ').forEach(id => { const e = EX.find(x => x.id === id); if (!e) return; (rm || '').split(' ').forEach(k => { if (k) delete e[k]; }); Object.assign(e, JSON.parse(JSON.stringify(o))); });
+  const mod = (ids, f) => ids.split(' ').forEach(id => { const e = EX.find(x => x.id === id); if (e) f(e); });
+
+  /* ---- plank e flessioni: mani, gomiti e punte dei piedi piantati, corpo in linea ---- */
+  set('a-plank', {presa: 'pro', toe: [65, 221], fr: frs([[[147.5, 197], 107.5, [0, 90]], [[147.5, 186.3], 97.2, [0, 90]]])});
+  set('a-plank-mani', {presa: 'pro', palm: [206, 217], toe: [70, 221], gz: 27, fr: frs([[[151, 186], 119, [-100, 0]], [[150.4, 172], 106.7, [-100, 0]]])});
+  set('a-plank-mani', {cap: ['Mani sotto le spalle, bacino ancora basso', 'Corpo in linea dalla testa ai talloni: tieni 30-60 s spingendo il pavimento']});
+  set('a-plank-ginocchia', {presa: 'pro', fix: 'K', fr: frs([[[147, 204.4], 115.5, [0, 90], null, {th: -78, sh: -90}], [[145.4, 198.5], 109.7, [0, 90], null, {th: -70.3, sh: -90}]])});
+  set('cl-pushup', {palm: [206, 217], toe: [70, 221], gz: 38, lat: .9, fr: frs([[[150.4, 173.5], 106.7, [-120, 0]], [[154, 200], 88.3, [-120, 0]]])});
+  set('cl-pushup-diamante', {palm: [200, 217], toe: [66, 221], gz: 8, lat: 1.1, fr: frs([[[146.4, 175], 106, [-110, 0]], [[150, 199], 89, [-110, 0]]])});
+  set('cl-pushup-incl', {palm: [196, 186], toe: [69, 221], gz: 34, lat: .9, fr: frs([[[141.2, 153.6], 118.9, [-120, 0]], [[151.6, 181], 100, [-120, 0]]])});
+  set('cl-pushup-decl', {palm: [206, 217], toe: [65, 193], gz: 38, lat: .9, fr: frs([[[148.3, 163], 95.5, [-120, 0]], [[146.5, 189], 77.5, [-120, 0]]])});
+  set('cl-pushup-ginocchia', {palm: [190, 217], fix: 'K', gz: 36, lat: .9, fr: frs([[[138, 189.5], 124.2, [-120, 0], null, {th: -55.8, sh: -112, ft: -30}], [[145.7, 208], 96.5, [-120, 0], null, {th: -82.5, sh: -112, ft: -30}]])});
+  set('cl-pike', {presa: 'pro', palm: [242, 217], toe: [117, 221], gz: 34, lat: 2.6, lin: false, fr: frs([[[164, 126], 40.5, [150, 160]], [[172, 140], 32, [150, 160]]])});
+  set('a-mountain', {presa: 'pro', palm: [206, 217], rtoe: [70, 221], gz: 27, lin: false, fr: frs([[[150.4, 172], 106.7, [-100, 0], null, {th: -73.3, sh: -73.3, ft: 22}], [[150, 165], 100.5, [-100, 0], null, {th: -12, sh: -114, ft: 0}], [[151, 168.5], 104, [-100, 0], null, {th: 52, sh: -76, ft: 34}]])}, 'rl');
+  /* plank laterale: corpo dritto, avambraccio e bordo del piede a terra; il bacino scende e risale */
+  set('a-side-plank a-side-plank-hip', {fr: [[0, 90, {h: [149.3, 185.6], t: 90, th: -90, sh: -90, roll: -90, pitch: 23.8, lz: 17.4}], [0, 90, {h: [150, 173.9], t: 90, th: -90, sh: -90, roll: -90, pitch: 16.5, lz: 0}]]});
+  set('a-plank-inverso', {presa: 'pro', palm: [106, 216], ank: [238, 210, 150], gz: 28, fr: frs([[[147, 207], 226, [-60, 20]], [[150, 178], 247, [-60, 20]]])});
+
+  /* ---- quattro zampe: palmi sotto le spalle, ginocchia e dorso dei piedi a terra ---- */
+  const Q = {h: [150, 168], t: 104};
+  set('cl-donkey-kick', {presa: 'pro', palm: [206, 217], gz: 26, leg2: true, lin: false, fr: [[0, 0, {...Q, th: 0, sh: -90, th2: 0, sh2: -90}], [0, 0, {...Q, th: -94, sh: -178, th2: 0, sh2: -90}]]}, 'rl');
+  set('cl-fire-hydrant', {presa: 'pro', palm: [206, 217], gz: 26, leg2: true, az: .75, g3: {n: {a: [[102, 214, 14], [110.9, 191.6, 68.3]], p: [[1, 1, 0], [.82, -.08, .57]], w: [[-.96, .28, 0], [-.95, .2, .2]]}}, fr: [[0, 0, {...Q, th: 0, sh: -90, th2: 0, sh2: -90}], [0, 0, {...Q, th: 0, sh: -90, th2: 0, sh2: -90}]]}, 'rl');
+  set('a-bird-dog-hold', {presa: 'pro', palm: [206, 217], palmS: 'f', hand: true, gz: 26, leg2: true, lin: false, fr: [[0, 0, {...Q, hd: 90, th: 0, sh: -90, th2: 0, sh2: -90}], [94, 94, {...Q, hd: 0, th: 0, sh: -90, th2: -91, sh2: -91, ft2: -45}]]}, 'rl noanim');
+  set('a-rollout', {fix: 'K', lin: true, gz: 30, ct: [.45, .5, 4.4], fr: frs([[[150, 168], 118.3, [201, 209.5], -1, {th: 0, sh: -90}], [[167.2, 171.3], 112, [255.2, 209.5], -1, {th: -22, sh: -90}], [[182.5, 181.5], 104, [293, 209.5], -1, {th: -45, sh: -90}]])});
+  set('cl-nordic', {fix: 'K', lin: false, ct: [.35, .72, 4.2], fr: [[78, 100, {h: [150, 168], t: 180, th: 0, sh: -90}], [70, 80, {h: [174.4, 175], t: 150, th: -30, sh: -90}], [34, 42, {h: [188, 188], t: 124, th: -56, sh: -90}]]});
+
+  /* ---- addominali ---- */
+  const TEMPIE = {h: [24, 3, 13], p: [.25, .15, 1]}, PETTO = {h: [-4, 15, -9], hf: [-11, 15, -9], p: [-.5, 1.3, .5]};
+  set('a-crunch-terra', {lin: false, hold3: TEMPIE, ank: [216, 212], fr: [[0, 0, {h: [150, 200], t: 270}], [0, 0, {h: [150, 200], t: 236, cu: 34}]]});
+  set('a-bicicletta', {lin: false, hold3: TEMPIE, leg2: true, fr: [[0, 0, {h: [150, 200], t: 236, cu: 32, tw: 34, th: 162, sh: 88, th2: 102, sh2: 98}], [0, 0, {h: [150, 200], t: 236, cu: 32, tw: -34, th: 102, sh: 98, th2: 162, sh2: 88}]]}, 'rl');
+  set('a-situp', {lin: false, hold3: PETTO, ank: [210, 212], fr: [[0, 0, {h: [150, 200], t: 270}], [0, 0, {h: [150, 200], t: 220, cu: 34}], [0, 0, {h: [150, 200], t: 168}]]});
+  set('a-situp-db', {lin: false, hold3: {h: [-15, 20, 6], p: [-.7, -.2, 1]}, ank: [210, 212], fr: [[0, 0, {h: [150, 200], t: 270}], [0, 0, {h: [150, 200], t: 220, cu: 34}], [0, 0, {h: [150, 200], t: 168}]]});
+  set('a-situp-panca', {lin: false, hold3: PETTO, ank: [238, 171], fr: [[0, 0, {h: [180, 168], t: 270}], [0, 0, {h: [180, 168], t: 220, cu: 34}], [0, 0, {h: [180, 168], t: 168}]]});
+  set('a-vup', {lin: false, fr: [[262, 262, {h: [150, 200], t: 270, th: 94, sh: 94}], [116, 116, {h: [150, 203], t: 212, th: 146, sh: 146}]]});
+  set('a-dead-bug', {lin: false, leg2: true, arm3: {f: [[0, -1, 0], [0, -1, .04]]}, fr: [[180, 180, {h: [150, 201], t: 270, th: 180, sh: 90, th2: 180, sh2: 90}], [262, 262, {h: [150, 201], t: 270, th: 180, sh: 90, th2: 98, sh2: 96}]]}, 'rl');
+  set('a-dead-bug-hold', {}, 'rl');
+  set('a-sforbiciate', {lin: false, leg2: true, fr: [[78, 76, {h: [150, 200], t: 270, th: 98, sh: 98, th2: 122, sh2: 122}], [78, 76, {h: [150, 200], t: 270, th: 122, sh: 122, th2: 98, sh2: 98}]]}, 'rl');
+  set('a-leg-raise-terra', {lin: false, fr: [[78, 76, {h: [150, 200], t: 270, th: 98, sh: 98}], [78, 76, {h: [150, 200], t: 270, th: 182, sh: 182}]]});
+  set('a-crunch-inverso', {lin: false, fix: 'S', fr: [[78, 76, {h: [150, 200], t: 270, th: 178, sh: 92}], [78, 76, {h: [146.5, 180.2], t: 290, th: 232, sh: 142}]]});
+  set('a-leg-raise', {fr: [[-90, -90, {h: [185, 170], th: 92, sh: 92}], [-90, -90, {h: [185, 170], th: 176, sh: 176}]]});
+  /* alla sbarra a gambe tese la sbarra e' piu' alta: i piedi non toccano terra */
+  mod('a-ginocchia-sbarra a-gambe-sbarra a-toes-to-bar a-ginocchia-obliquo-sbarra a-ginocchia-hold', e => { e.hby = -14; e.lin = false; e.ct = [0, 1.22, 5.1]; e.fr = e.fr.map(f => { const o = f[2]; return [f[0], f[1], Object.assign({}, o, {h: [o.h[0], o.h[1] - (o.h[1] > 149 ? 37.4 : 34.5)]})]; }); });
+  set('st-sospensione', {hby: -14, ct: [0, 1.22, 5.1], fr: [[180, 180, {h: [150, 110], th: 4, sh: -2}], [180, 180, {h: [150, 112.6], th: 4, sh: -2}]]});
+  set('cl-scapular-pull', {fr: [[180, 180, {th: 22, sh: -88}], [180, 180, {h: [150, 137.6], th: 22, sh: -88}]]});
+  mod('b-trazioni-larga', e => { e.fr[0] = [180, 180, {t: 180, th: 22, sh: -88, h: [150, 142.4]}]; });
+  /* crunch ai cavi: torre un passo piu' avanti, la testa non ci entra */
+  mod('a-crunch-cavo a-crunch-cavo-obliquo a-crunch-cavo-obliquo-lato a-crunch-cavo-piedi a-crunch-cavo-obliquo-piedi', e => { e.an = [234, 14]; delete e.lin; e.hold3 = {h: [23, 11, 10], p: [-.4, 1, .45]}; });   /* mani ferme ai lati della fronte, gomiti in avanti: si muove solo il busto */
+  mod('a-pallof a-pallof-hold a-pallof-ginocchio', e => { const h = e.st === 'kneel' ? [150, 168] : [150, 118]; e.fr = frs([[h, 180, tp(h, 180, -24, 15), -1], [h, 180, [88, 90]]]).map(f => [f[0], f[1], {t: 180}]); });
+
+  /* ---- squat, stacchi, affondi ---- */
+  const SPALLE = (t, su, av) => arm([0, 0], (([u, f]) => [u[0] * su + f[0] * av, u[1] * su + f[1] * av])([d(t), d(t - 90)]), 1).map(r1);   /* bilanciere sui trapezi, gomiti in basso e dietro */
+  mod('g-squat sm-squat sm-split sm-bulgaro sm-good-morning g-calf sm-calf', e => { let p = null; e.fr = e.fr.map(f => { const o = f[2] || {}, t = o.t === undefined ? 180 : o.t, a = SPALLE(t, 6, -9).map((x, i) => { if (p) { while (x - p[i] > 180) x -= 360; while (x - p[i] < -180) x += 360; } return x; }); p = a; return [a[0], a[1], o]; }); });
+  mod('g-front-squat sm-front-squat', e => { let p = null; e.fr = e.fr.map(f => { const o = f[2], a = arm([0, 0], (([u, v]) => [u[0] * 7 + v[0] * 9, u[1] * 7 + v[1] * 9])([d(o.t), d(o.t - 90)]), -1).map((x, i) => { if (p) { while (x - p[i] > 180) x -= 360; while (x - p[i] < -180) x += 360; } return r1(x); }); p = a; return [a[0], a[1], o]; }); });
+  const RDL = [[[150, 118], 179, [10, 10]], [[135, 120], 143, [-5.8, -5.8], null, {th: 16.8, sh: 2}], [[122, 125.2], 108, [-11.7, -11.7], null, {th: 32.5, sh: 4}]];
+  set('g-rdl sm-rdl', {lin: true, fr: frs(RDL)}, 'vbar vref');
+  set('b-rackpull', {lin: true, fr: frs([[[124.5, 127.5], 125, [-7.5, -7.5], null, {th: 37.5, sh: -3}], [[136, 120.5], 150, [-1.7, -1.7], null, {th: 18.8, sh: -1}], [[150, 118], 179, [10, 10], null, {th: 0, sh: 0}]])}, 'vbar');
+  set('sm-good-morning', {fr: [[...SPALLE(172, 6, -9), {t: 172, h: [155.9, 118.2], th: -3.6, sh: -3.6}], [...SPALLE(125, 6, -9), {t: 125, h: [110, 134.4], th: 49.5, sh: 6}]]});
+  mod('b-scrollate sm-scrollate', e => { e.fr = [[9, 9, {}], [9, 9, {tl: 64}]]; });
+  /* affondi: passo lungo, bacino che scende dritto, piede dietro sull'avampiede e ginocchio che sfiora terra */
+  const AFF = (a, o) => Object.assign({ank: [185, 212], rl: [88, 200.4], rtoe: [104, 219], fr: [[[144.8, 127.4], 178, [88, 200.4]], [[142.5, 145], 177, [92, 197.8]], [[141.5, 162.5], 175, [95, 196.1]]].map(([h, t, r]) => [...a(t), {h, t, rlx: r[0], rly: r[1]}])}, o);
+  set('g-split g-affondi-db cl-affondo', AFF(() => [0, 0], {lin: false}));
+  set('sm-split', AFF(t => SPALLE(t, 6, -9), {lin: false, ct: [0, 1.0, 4.4]}), 'vbar');
+  mod('g-bulgaro cl-bulgaro sm-bulgaro', e => { e.rl = [70, 176]; e.rtoe = [46, 181]; });
+  { const g = EX.find(x => x.id === 'g-bulgaro'); if (g) set('cl-bulgaro', {fr: g.fr}); }   /* la discesa parte subito, non a meta' movimento */
+  mod('rf-rana', e => { Object.assign(e.fr[0][2], {th: 172, sh: 88}); delete e.ko; e.sz = 6; e.g3 = {n: {a: [[240.4, 131, 6], [235, 118, 6]], p: [[.1, -1, 1.1], [.1, -1, .4]], w: [[.35, -.9, .3], [.5, -.85, .1]]}, f: 'm'}; });   /* rana: ginocchia ben piegate alla partenza */
+  set('g-stepup-db cl-stepup', {leg2: true, ank: [200, 192], fr: [[0, 0, {t: 176, h: [152, 120], th2: 0, sh2: 0}], [0, 0, {t: 166, h: [176, 112], th2: -8, sh2: -30, ft2: 8}], [0, 0, {t: 172, h: [192, 102], th2: 22, sh2: -44, ft2: 10}], [0, 0, {t: 178, h: [199, 98.4], th2: 0, sh2: 0}]]}, 'sup');
+  mod('g-sumo', e => { e.stance = 20; e.ko = 28; e.fr = [[25, 145, {t: 178, h: [150, 120.8], th: 14, sh: -14}], [25, 145, {t: 168, h: [114, 163], th: 82, sh: -12}]]; });
+  set('g-hip-thrust', {ank: [226, 212], fr: [[0, 0, {h: [180, 199], t: 236}], [0, 0, {h: [182, 176], t: 262}], [0, 0, {h: [183, 167], t: 270.5}]]});
+  mod('sm-hip-thrust', e => { e.ank = [226, 212]; e.fr[2][2].h = [180, 167]; e.fr[2][2].t = 270.5; });
+  mod('g-hipthrust-db', e => { e.ank = [226, 212]; e.fr[2][2].h = [183, 167]; e.fr[2][2].t = 270.5; });
+  set('cl-ponte', {ank: [204, 212], fix: 'S', fr: [[80, 78, {t: 270, h: [150, 200]}], [80, 78, {t: 301, h: [141.7, 170.1]}]]});
+  set('cl-superman', {lin: false, fr: [[92, 92, {t: 90, h: [150, 206], th: -90, sh: -90, ft: -60}], [108, 108, {t: 102, h: [150, 206], th: -102, sh: -102, ft: -60, nk: -8}]]});
+  mod('p-press-cavi-decl', e => { e.rl = [102, 200]; e.rtoe = [118, 219]; });
+  mod('p-croci-chinato', e => { e.rl = [98, 205]; e.rtoe = [118.6, 219]; });
+  mod('w-wrist-flex-alto', e => { e.rl = [100, 202]; e.rtoe = [118.2, 219]; });
+  mod('g-kickback-diag', e => { e.tzf = 60; });
+
+  /* ---- schiena ---- */
+  { const h = [112, 210], c = (t, x, y, g) => [h, t, [x, y], g]; mod('b-row-terra b-row-terra-singolo', e => { const f = e.fr, o = f[0][2]; const hh = o.h || h; e.fr = frs([[hh, 168, [62, 62]], [hh, 186, tp(hh, 186, -34, 15), -1]]).map((x, i) => [x[0], x[1], Object.assign({}, f[i][2])]); }); }
+  mod('b-row-cavo b-row-cavo-singolo', e => { const h = [120, 165]; e.fr = frs([[h, 168, [78, 78]], [h, 186, tp(h, 186, -34, 14), -1]]).map((x, i) => [x[0], x[1], Object.assign({}, e.fr[i][2])]); });
+  mod('b-row-corda', e => { const h = [120, 165]; e.fr = frs([[h, 168, [60, 60]], [h, 186, tp(h, 186, -34, 6), -1]]).map((x, i) => [x[0], x[1], Object.assign({}, e.fr[i][2])]); e.gz2 = 30; });
+  mod('b-rope-row-terra', e => { const h = (e.fr[0][2].h || [112, 210]); e.fr = frs([[h, 220, [140, 150]], [h, 220, tp(h, 220, -26, 12), -1]]).map((x, i) => [x[0], x[1], Object.assign({}, e.fr[i][2])]); e.gz = 24; });
+  { const h = [130, 120], L = {t: 118, th: 14, sh: -6}, row = (x0, y0, x1, y1) => frs([[h, 118, [x0, y0], -1], [h, 118, [x1, y1], -1]]).map(f => [f[0], f[1], L]);
+    set('sm-row', {fr: row(154, 155.5, 154, 122)}); set('sm-row-supino', {fr: row(153, 155.5, 153, 122)}); set('sm-row-basso', {fr: row(151, 154.5, 151, 122)}); set('sm-row-largo', {fr: row(170, 152, 170, 112)}); }
+  mod('b-lat-larga', e => { e.fr[0] = [155, 162, e.fr[0][2]]; });
+  /* rematore inverso: la sbarra e' ferma, il corpo dritto ruota sui talloni */
+  set('sm-row-inverso', {lin: true, ank: [246, 210, 150], gz: 36, lat: 1.8, fr: frs([[[156.4, 182.8], 253.1, [128, 103], -1], [[161.2, 170.4], 245, [128, 103], -1], [[169.8, 155.6], 234.5, [128, 103], -1]])});
+
+  /* ---- spalle, petto, braccia ---- */
+  set('s-frontali-db', {lin: false, fr: [[8, 10, {t: 180}], [90, 98, {t: 180}]]});
+  set('s-posteriori-db', {lin: false, arm3: {n: [[[.1, 1, .02], [.16, 1, -.06]], [[-.12, .12, 1], [.12, .2, 1]]], f: 'm'}, fr: [[6, 6, {t: 112}], [6, 6, {t: 112}]]}, 'gz2');
+  { const h = [150, 118]; set('s-upright-db', {gz: 13, lat: 1.5, fr: frs([[h, 180, [167, 126], 1], [h, 180, [167, 82], 1]]).map(f => [f[0], f[1], {}])}); set('sm-upright', {gz: 24, lat: 1.5, fr: frs([[h, 180, [167, 126], 1], [h, 180, [167, 84], 1]]).map(f => [f[0], f[1], {}])}); set('sm-neck-pull', {gz: 26, lat: 1.5, fr: frs([[h, 180, [167, 126], 1], [h, 180, [167, 71], 1]]).map(f => [f[0], f[1], {}])}); }
+  mod('s-upright', e => { e.fr[0] = [15, -3].concat(e.fr[0].slice(2)); });
+  mod('s-cavi-rematore-gomiti-larghi', e => { const h = [120, 165]; e.lin = true; e.fr = frs([[h, 178, [72, 72]], [h, 182, tp(h, 182, -10, 15), -1]]).map((x, i) => [x[0], x[1], {t: i ? 182 : 178}]); });
+  mod('s-cavi-3in1', e => { const h = [120, 165], a = arm(S(h, 182), tp(h, 182, -10, 15), -1).map(r1); e.fr[3] = [a[0], a[1], {t: 182}]; });
+  mod('t-push-corda t-push-barra t-push-inverso t-push-prono-singolo p-pushdown-petto', e => { e.an = [214, 18]; });
+  /* dip tra panche: mani sul bordo, talloni fermi */
+  set('t-dip-panca', {presa: 'pro', benchSt: 'none', bench: [84, 142, 172], palm: [134, 166], ank: [236, 210, 140], gz: 27, lat: .5, az: .5, ct: [.25, .8, 4.0], fr: frs([[[157, 160], 199, [-100, 0]], [[157, 186], 198, [-100, 0]]])}, 'eq dipY');
+
+  /* ---- stretching ---- */
+  const NUCA = {h: [18, -10, 6], p: [.6, .5, 1]}, PG = {t: 104, h: [150, 168], th: 0, sh: -90, ft: 60};
+  set('st-ponte-inverso', {presa: 'pro', palm: [111, 216], ank: [205, 212], gz: 28, fr: frs([[[146, 206], 205, [-60, 20]], [[155, 190], 232, [-60, 20]], [[165, 156], 268, [-60, 20]]])});
+  set('st-90-90', {az: .9, g3: {n: {a: [184, 212, 34], p: [[.1, -.5, -1], [.1, -.35, 1]], w: [.96, .28, .1]}, f: {a: [184, 212, -34], p: [[.1, -.35, -1], [.1, -.5, 1]], w: [.96, .28, -.1]}}, presa: 'pro', palm: [92, 216], gz: 28, fr: frs([[[120, 207], 197, [-60, 20]], [[120, 207], 197, [-60, 20]]])});
+  mod('st-bambino-mani-testa', e => { e.hold3 = NUCA; });
+  mod('st-collo-mani-nuca', e => { e.hold3 = {h: [[18, -10, 6], [23, -1, 7]], p: [.6, .5, 1]}; });
+  set('st-estensione-toracica-sedia', {bk: 46, hold3: NUCA, fr: [[0, 0, {h: [120, 165], th: 90, sh: 0, t: 180}], [0, 0, {h: [120, 165], th: 90, sh: 0, t: 218, cu: -36}]]});
+  set('st-cucciolo', {presa: 'pro', palm: [[206, 217], [262, 217]], gz: 27, fr: [[-100, 0, {...PG}], [-60, 20, {...PG, t: 60, h: [148, 168.5], th: -2}]]});
+  set('st-gatto-mucca', {presa: 'pro', palm: [206, 217], gz: 26, fr: [[-100, 0, {...PG, t: 116, cu: -24, nk: -20}], [-100, 0, {...PG, t: 80, cu: 46, nk: 30}]]});
+  set('st-gatto-in-piedi', {fr: frs([[[150, 118], 128, [168, 152], 1, {th: 10, sh: -8, th2: 10, sh2: -8, cu: -28, nk: -18}], [[150, 118], 92, [168, 152], 1, {th: 10, sh: -8, th2: 10, sh2: -8, cu: 43, nk: 26}]].map(f => f))});
+  { const e = EX.find(x => x.id === 'st-gatto-in-piedi'); if (e) { const sh = [[201.4, 95], [199.5, 96.5]]; e.fr = e.fr.map((f, i) => { const a = arm(sh[i], [168, 152], -1); return [r1(a[0]), r1(a[1]), f[2]]; }); } }
+  set('st-rotazione-4-zampe', {presa: 'pro', palm: [206, 217], palmS: 'f', gz: 26, arm3: {n: [[[0, 1, .22], [.02, 1, .12]], [[.05, -.25, 1], [.05, -.3, 1]], [[-.05, -1, .3], [-.03, -1, .2]]]}, fr: [[0, 0, {...PG}], [0, 0, {...PG, tw: 26, nkr: 16}], [0, 0, {...PG, tw: 55, nkr: 34}]]});
+  set('st-thread-needle', {presa: 'pro', palm: [[206, 217], [216, 217]], palmS: 'f', gz: 26, arm3: {n: [[[.3, 1, .12], [-.2, 1, 0]], [[.25, .55, -.75], [.1, .15, -1]], [[.12, .42, -1], [.1, .04, -1]]]}, fr: [[0, 0, {...PG}], [0, 0, {...PG, t: 76, h: [146, 169], th: -5, tw: -44, nkr: -25}]]});
+  set('st-polsi-ginocchio st-dorso-mani-terra', {fix: 'K', palm: [204, 217], pdir: -90, gz: 26, fr: [[-100, 0, {...PG}], [-100, 0, {...PG, h: [144.4, 168.3], th: 7}]]}, 'hand');
+  set('st-dorsale-muro', {wall: 240, palm: [233, 118], pdir: 180, presa: 'pro', ank: [140, 212], gz: 28, fr: frs([[[139, 118.5], 130, [60, 100]], [[115.5, 122], 98, [60, 100]]])});
+  set('st-polpaccio-muro', {leg2: true, wall: 205, palm: [198, 84], pdir: 180, presa: 'pro', gz: 27, lat: .6, ank: [103, 212], ank2: [152, 212], fr: frs([[[128, 122.5], 172, [20, 100]], [[139.5, 126], 166, [20, 100]]])});
+  set('st-soleo-muro', {leg2: true, wall: 205, palm: [198, 86], pdir: 180, presa: 'pro', gz: 27, lat: .6, ank: [110, 212], ank2: [152, 212], fr: frs([[[134, 124], 173, [20, 100]], [[139, 138], 172, [20, 100]]])});
+  set('st-tricipite-sopra', {arm3: {n: [[.08, -1, .16], [-.32, 1, -.42]], f: [[-.4, -.75, .3], [.3, -.42, .86]]}});
+  set('st-collo-lato-mano', {hold3: {h: [[40, 2, -8], [36, 2, 9]], p: [.35, .15, 1]}}, 'arm3');
+  set('st-sfinge', {presa: 'pro', fr: frs([[[150, 205], 92, [-88, 74], null, {th: -90, sh: -90, ft: -60}], [[150, 205], 115.5, [0, 90], null, {th: -90, sh: -90, ft: -60}]])});
+  set('st-cobra', {presa: 'pro', palm: [203, 216], gz: 30, lat: .8, fr: frs([[[150, 205], 92, [-120, 0], null, {th: -90, sh: -90, ft: -60}], [[150, 205], 124, [-120, 0], null, {th: -90, sh: -90, ft: -60, nk: -10}]])});
+  set('st-superman', {fr: [[92, 92, {t: 90, h: [150, 206], th: -90, sh: -90, ft: -60}], [102, 102, {t: 98, h: [150, 206], th: -98, sh: -98, ft: -60, nk: -5}]]});
+  mod('st-y-prono', e => { e.fr.forEach(f => { f[2].ft = -60; }); });
+  set('st-cane-testa-giu', {presa: 'pro', palm: [187, 217], ank: [70.4, 212], ank2: [70.4, 212], gz: 27, ct: [-.2, .5, 4.0], fr: frs([[[82, 158], 65, [150, 160]], [[108.5, 126.5], 46, [150, 160]]])});
+  set('st-piccione', {leg2: true, presa: 'pro', palm: [[176, 216], [248, 216]], gz: 26, g3: {n: {a: [160, 213, -12], p: [1, .1, .75], w: [.2, .1, -1]}}, fr: [[-100, 0, {h: [138, 204], t: 150, th2: -83.5, sh2: -83.5, ft2: -80}], [-100, 20, {h: [138, 204], t: 98, th2: -83.5, sh2: -83.5, ft2: -80, nk: 12}]]}, 'rl ko');
+  { const PIEDE = {n: {a: [160, 153, -12], p: [.15, -.02, 1], w: [.15, .1, -1]}}; set('st-figura-4-seduto', {g3: PIEDE, gz: 16, az: .7, fr: frs([[[120, 165], 178, [158, 148], -1, {th: 90, sh: 0, th2: 90, sh2: 0}], [[120, 165], 148, [166, 146], -1, {th: 90, sh: 0, th2: 90, sh2: 0}]])}, 'ko'); }
+  set('st-figura-4-in-piedi', {leg2: true, az: .6, ank2: [150, 212], g3: {n: {a: [[150, 212, 14], [170, 186, 4], [168, 158, -10]], p: [[1, 0, .1], [1, 0, .7], [.25, 0, 1]], w: [[.96, .28, 0], [.7, .7, -.3], [.2, .25, -1]]}}, fr: [[5, 5, {t: 180, h: [150, 118.5], th: 0, sh: 0}], [20, 60, {t: 168, h: [143, 126], th: 0, sh: 0}], [35, 100, {t: 150, h: [128, 147], th: 0, sh: 0}]]}, 'ko');
+  set('st-affondo-in-piedi', {ank: [190, 212], rtoe: [89, 219], fr: [[5, 5, {t: 180, h: [138, 134]}], [5, 5, {t: 183, h: [151, 146]}]]}, 'rl');
+  mod('st-affondo-ginocchio st-affondo-braccio-alto st-lucertola st-caviglia st-affondo-oscillante st-ago-sedia-ginocchio', e => { e.rtoe = [e.rl[0] - 24, 219.5]; });
+  { const a = arm([150, 60], [150 - 46 * Math.sin(8 * R) - 48 * Math.sin(34 * R), 118 + 46 * Math.cos(8 * R) - 48 * Math.cos(34 * R)], -1).map(r1); set('st-quadricipite-in-piedi', {fr: [[5, 5, {t: 180, h: [150, 118], th: 0, sh: 0, th2: 0, sh2: 0}], [a[0], a[1], {t: 180, h: [150, 118], th: -8, sh: -146, th2: 0, sh2: 0, ft: 0}]]}); }
+  set('st-quadricipite-prono', {arm3: {f: [[.8, .05, -.6], [.25, .06, .96]]}, lin: false, fr: [[-88, -88, {t: 92, h: [150, 206], th: -90, sh: -90, th2: -90, sh2: -90, ft: -60, ft2: -60}], [-108, -108, {t: 96, h: [150, 206], th: -90, sh: -233, th2: -90, sh2: -90, ft: 0, ft2: -60}]]});
+  set('st-quadricipite-fianco', {lin: false, arm3: {f: [[-1, -.08, -.05], [-.75, -.65, .05]]}, fr: [[80, 80, {t: 270, h: [150, 200], th: 90, sh: 90, th2: 90, sh2: 90, roll: 90}], [66, 68, {t: 270, h: [150, 200], th: 88, sh: -54, th2: 90, sh2: 90, roll: 90}]]});
+  mod('st-quadricipite-ginocchio', e => { const o = e.fr[1][2], K = [o.h[0] + 46 * d(-20)[0], o.h[1] + 46 * d(-20)[1]], A = [K[0] + 48 * d(-158)[0], K[1] + 48 * d(-158)[1]], a = arm(S(o.h, o.t), A, -1).map(r1); o.sh = -158; e.fr[1] = [a[0], a[1], o]; });
+  set('st-femorali-in-piedi', {fr: frs([[[150, 118], 180, [5, 5]], [[146, 118.2], 90, [182, 178], -1, {th: 3, sh: -1, nk: 6}], [[142, 119], 50, [172, 200], -1, {th: 6, sh: -3, nk: 12}]])});
+  set('st-farfalla-seduta', {g3: {n: {a: [156, 210, 5], p: [[0, -.35, 1], [0, -.12, 1]], w: [1, .06, .06]}, f: 'm'}, gz: 7, lat: 1.4, fr: frs([[[112, 208], 172, [160, 202], -1], [[112, 208], 146, [162, 202], -1, {nk: 10}]])}, 'ko');
+  set('st-farfalla-supina', {g3: {n: {a: [[204, 212, 9], [198, 208, 5]], p: [[0, -1, .15], [0, -.22, 1]], w: [[.96, .28, 0], [1, .05, .05]]}, f: 'm'}, fr: [[80, 78, {t: 270, h: [150, 200]}], [80, 78, {t: 270, h: [150, 200]}]]}, 'ko');
+  mod('st-gambe-larghe-seduto', e => { e.g3 = {n: {a: [180, 210, 70], p: [0, -1, .1], w: [.3, -.95, .12]}, f: 'm'}; delete e.ko; });
+  mod('st-torsione-supina', e => { e.g3 = {n: {a: [[204, 212, 9], [201, 210, 15]], p: [[.1, -1, 0], [.15, -.3, 1]], w: [[.96, .28, 0], [.95, .25, .2]]}, f: {a: [[204, 212, -9], [201, 206, 3]], p: [[.1, -1, 0], [.15, -.45, 1]], w: [[.96, .28, 0], [.95, .25, .2]]}}; e.fr.forEach(f => { delete f[2].lz; }); });
+  mod('st-tergicristallo-supino', e => { const w = [.96, .28, 0]; e.g3 = {n: {a: [[202, 207, 3], [203, 211, 9], [202, 211, 13]], p: [[.15, -.45, -1], [.1, -1, 0], [.15, -.3, 1]], w}, f: {a: [[202, 211, -13], [203, 211, -9], [202, 207, -3]], p: [[.15, -.3, -1], [.1, -1, 0], [.15, -.45, 1]], w}}; e.fr.forEach(f => { delete f[2].lz; }); });
+  set('st-squat-profondo', {stance: 12, ko: 24, fr: [[5, 5, {t: 180, h: [150, 119.4], th: 10, sh: -10}], [60, 74, {t: 158, h: [112, 180], th: 104, sh: -28}]]});
+  set('st-squat-sumo', {stance: 24, ko: 34, fr: [[5, 5, {t: 180, h: [150, 120.8], th: 14, sh: -14}], [32, 160, {t: 160, h: [112, 176], th: 100, sh: -24}]]});
+  set('st-tibiali', {fix: 'K'});
+  set('st-piegamento-seduto', {lin: false, fr: frs([[[120, 165], 180, [5.9, 63.5], null, {th: 90, sh: 0}], [[120, 165], 110, [200, 200], -1, {th: 90, sh: 0, nk: 10}], [[120, 165], 72, [214, 209], -1, {th: 90, sh: 0, nk: 28}]]), ct: [.15, .72, 4.0]});
+  set('st-thomas-panca', {benchSt: 'none', bench: [96, 252, 164], ct: [.45, .62, 4.4], fr: frs([[[238, 153], 270, [80, 78], null, {th: 74, sh: -6, th2: 74, sh2: -6}], [[238, 153], 270, [250, 118], -1, {th: 205, sh: 112, th2: 70, sh2: -8}]])});
+  set('st-petto-sbarra-ginocchio', {lin: true});
+  mod('st-bambino-ginocchia-incrociate', e => { e.fix = 'K'; });
+  mod('st-rotazione-seduta', e => { e.g3 = {n: {a: [170, 211, -26], p: [0, -1, .1], w: [.96, .28, 0]}}; });
+  mod('b-gorilla-row', e => { e.fr.forEach(f => { f[2].h = [130, 143]; }); });
+  mod('a-l-sit', e => { e.fr.forEach(f => { if (f[2].sh < 80) f[2].sh += 6; }); });
+  mod('st-bambino-laterale', e => { e.fr.forEach(f => { f[0] = f[1] = 91; f[2].t = 77; }); });
+  mod('st-bambino-mani-testa', e => { e.fr[1][2].t = 71; });
+  /* angoli delle gambe scritti anche nei fotogrammi: servono alla figura semplice, quando il telefono non apre il modello 3D */
+  EX.forEach(e => { if (!e.ank && !e.toe) return; e.fr.forEach((f, i) => { const o = f[2]; if (!o || !o.h || o.th !== undefined) return; const H = o.h, T = e.ank ? (Array.isArray(e.ank[0]) ? e.ank[Math.min(i, e.ank.length - 1)] : e.ank) : [e.toe[0] - 10, e.toe[1] - 23];
+    const L = Math.hypot(T[0] - H[0], T[1] - H[1]), l = Math.max(4, Math.min(L, 93.5)), A = Math.acos(Math.max(-1, Math.min(1, (2116 - 2304 + l * l) / (92 * l)))) / R, b = an(H, T), th = b + A, k = [H[0] + 46 * d(th)[0], H[1] + 46 * d(th)[1]]; o.th = r1(th); o.sh = r1(an(k, [H[0] + l * d(b)[0], H[1] + l * d(b)[1]])); }); });
+})();
