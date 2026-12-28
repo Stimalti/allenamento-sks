@@ -1,5 +1,33 @@
 /* Video di riferimento (solo link alla fonte originale: nessun video e' incluso nell'app). Tempi indicativi. */
 const VIDEOS = {
+"st-ponte-oscillante": [
+{
+"u": "https://www.facebook.com/share/r/1Fuv2HiFbn/",
+"n": "Angel Franquines · «Mejora tu salud articular con estos ejercicios»: bacino dietro le mani e poi su a tavolo, a 0:00-0:03",
+"v": "176"
+}
+],
+"st-ragdoll-laterale": [
+{
+"u": "https://www.facebook.com/share/r/1Fuv2HiFbn/",
+"n": "Angel Franquines · «Mejora tu salud articular con estos ejercicios»: busto che oscilla da una gamba all’altra a braccia incrociate, a 0:04-0:06",
+"v": "176"
+}
+],
+"st-petto-laterale-ginocchio": [
+{
+"u": "https://www.facebook.com/share/r/1Fuv2HiFbn/",
+"n": "Angel Franquines · «Mejora tu salud articular con estos ejercicios»: in ginocchio a braccia larghe, petto a terra da un lato e poi dall’altro, a 0:10-0:15",
+"v": "176"
+}
+],
+"st-90-90-gamba": [
+{
+"u": "https://www.facebook.com/share/r/1Fuv2HiFbn/",
+"n": "Angel Franquines · «Mejora tu salud articular con estos ejercicios»: seduto in 90/90, la gamba passa da dietro a davanti, a 0:15-0:20",
+"v": "176"
+}
+],
 "b-row-cavo-larga-prona": [
 {
 "u": "https://www.facebook.com/share/r/1CnLgVRhyT/",
@@ -241,6 +269,11 @@ const VIDEOS = {
 }
 ],
 "st-ponte-inverso": [
+{
+"u": "https://www.facebook.com/share/r/1Fuv2HiFbn/",
+"n": "Angel Franquines · «Mejora tu salud articular con estos ejercicios»: dal seduto su a tavolo, a 0:06-0:09",
+"v": "176"
+},
 {
 "u": "https://www.facebook.com/reel/1724755035977584/",
 "n": "Srijon Chatterjee · «Stretch or strength — can you spot the change?» (animazione Violet Faction): reverse tabletop, il bacino che sale a tavolo a 0:04-0:08",

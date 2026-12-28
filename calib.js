@@ -3366,3 +3366,46 @@ Object.entries({'sm-panca':[[152.2,152.2],[80,180]], 'sm-incl':[[157.2,157.2],[5
   EX.forEach(e => { if (!e.ank && !e.toe) return; e.fr.forEach((f, i) => { const o = f[2]; if (!o || !o.h || o.th !== undefined) return; const H = o.h, T = e.ank ? (Array.isArray(e.ank[0]) ? e.ank[Math.min(i, e.ank.length - 1)] : e.ank) : [e.toe[0] - 10, e.toe[1] - 23];
     const L = Math.hypot(T[0] - H[0], T[1] - H[1]), l = Math.max(4, Math.min(L, 93.5)), A = Math.acos(Math.max(-1, Math.min(1, (2116 - 2304 + l * l) / (92 * l)))) / R, b = an(H, T), th = b + A, k = [H[0] + 46 * d(th)[0], H[1] + 46 * d(th)[1]]; o.th = r1(th); o.sh = r1(an(k, [H[0] + l * d(b)[0], H[1] + l * d(b)[1]])); }); });
 })();
+
+/* ===== v176: stretching dinamico dal reel di Angel Franquines («Mejora tu salud articular con estos ejercicios») =====
+   Cinque movimenti: il ponte inverso dal seduto c'era gia' (st-ponte-inverso); qui gli altri quattro. */
+(() => {
+  const REEL = 'Dal reel di Angel Franquines sulla salute delle articolazioni.';
+  const ST = o => { if (EX.some(e => e.id === o.id)) return; const s = EX.find(e => e.str && e.sm[0] === o.sm[0]); EX.push(Object.assign({a: 'Corpo libero', str: true, tipo: 'str', g: s && s.g, fin: ['tonificare', 'massa', 'forza'], prio: false, dyn: true, isom: false, tempo: [1.6, .4, 1.6]}, o)); };
+  ST({id: 'st-ponte-oscillante', n: 'Ponte inverso oscillante (bacino dietro le mani, poi su a tavolo)', sm: ['spalle', 'petto', 'flessori', 'postura'], dose: '8-12 ripetizioni', m: 'Glutei, deltoidi, addominali', mm: 'grande gluteo e femorali (sollevano il bacino), addominali profondi, tricipiti; in allungamento deltoidi anteriori, pettorali e flessori dell’anca', st: 'floor', yq: 'seated swing through reverse tabletop mobility',
+    presa: 'pro', gz: 28, palm: [118, 216], ank: [[194, 210, 122], [194, 210, 112], [194, 211, 90], [194, 212, 74], [194, 212, 74]], tempo: [1.8, .5, 1.8],
+    fr: [[-60, 20, {h: [104, 201], t: 130, cu: 55, nk: 10}], [-60, 20, {h: [121, 206], t: 150, cu: 58, nk: 4}], [-60, 20, {h: [140, 207], t: 205, cu: 0}], [-60, 20, {h: [162, 190], t: 232}], [-60, 20, {h: [169, 157], t: 269}]],
+    cap: ['Bacino dietro le mani, gambe quasi distese, schiena rotonda', 'Bacino su: spalle, anche e ginocchia in linea come un tavolo'],
+    set: 'Seduto a terra con le mani ai lati del bacino, dita verso i piedi o un po’ in fuori, talloni appoggiati davanti.', pos: 'Braccia tese, spalle lontane dalle orecchie: mani e talloni non si spostano mai.',
+    ese: ['Spingi sulle mani, solleva appena il bacino e portalo dietro le mani, con il busto in avanti.', 'Fallo passare tra le braccia e sali fino al “tavolo”, piedi piatti e ginocchia piegate.', 'Apri il petto e stringi i glutei, poi torna indietro lentamente.'],
+    cue: 'Il bacino fa l’altalena tra le braccia: dietro le mani, poi su fino al soffitto.', why: REEL + ' Unisce apertura delle spalle, glutei e controllo dell’addome in un solo movimento.',
+    err: ['Gomiti che si piegano', 'Spalle che salgono verso le orecchie', 'Bacino che resta basso nel tavolo', 'Dondolare di slancio']});
+  const LARGHE = {n: {a: [150, 212, 50], p: [1, 0, .2], w: [.92, .28, .27]}, f: 'm'};
+  ST({id: 'st-ragdoll-laterale', n: 'Oscillazioni del busto a gambe larghe, braccia incrociate (da un lato all’altro)', sm: ['lombare', 'femorali', 'adduttori', 'fianchi'], dose: '8-10 per lato', m: 'Erettori spinali, femorali, adduttori', mm: 'erettori spinali, quadrato dei lombi, ischiocrurali, adduttori, obliqui', st: 'stand', yq: 'wide leg forward fold side to side swing stretch',
+    az: 1.45, tempo: [2.2, .3, 2.2], g3: LARGHE, hold3: {h: [21, 29, -15], hf: [17, 25, -15], p: [.5, 1, .1]},
+    fr: [[0, 0, {h: [150, 125.7], t: 80, yaw: -42, nk: 8}], [0, 0, {h: [147, 125.7], t: 42, yaw: 0, nk: 14}], [0, 0, {h: [150, 125.7], t: 80, yaw: 42, nk: 8}]],
+    cap: ['Busto verso una gamba, braccia incrociate', 'Passi in basso al centro e risali verso l’altra gamba'],
+    set: 'In piedi con i piedi molto larghi, punte un po’ in fuori. Incrocia le braccia tenendo i gomiti e piega il busto in avanti dalle anche.', pos: 'Ginocchia morbide, collo rilassato, peso su tutto il piede.',
+    ese: ['Porta il busto verso una gamba, all’altezza del bacino.', 'Lascialo scendere al centro tra le gambe.', 'Risali verso l’altra gamba e continua, lento e senza strappi.'],
+    cue: 'Il busto disegna una mezzaluna: alto di lato, basso al centro.', why: REEL + ' Lo propone per chi si sente rigido: scioglie schiena, femorali e interno coscia in tutte le direzioni.',
+    err: ['Ginocchia bloccate', 'Andare di slancio', 'Rialzarsi di scatto alla fine (può girare la testa)']});
+  ST({id: 'st-petto-laterale-ginocchio', n: 'Petto a terra in ginocchio, a braccia larghe (da un lato all’altro)', sm: ['petto', 'spalle', 'postura', 'dorsali'], dose: '8-10 per lato', m: 'Pettorali, deltoidi, dorsali', mm: 'in allungamento gran pettorale, deltoide anteriore e bicipite del braccio disteso; dorsali e muscoli tra le scapole; lavora il tricipite del braccio piegato', st: 'kneel', benchSt: 'kneel', yq: 'kneeling wide arm chest opener side to side mobility',
+    az: 1.45, tempo: [2.2, .4, 2.2], presa: 'pro', gz: 61, lat: .9, palm: [216, 217], g3: {n: {a: [102, 214, 24], p: [1, 1, .15], w: [-.96, .28, 0]}, f: 'm'},
+    fr: [[-120, 0, {h: [150, 169], t: 67, tw: -32, yaw: -23, nk: 4}], [-120, 0, {h: [150, 168], t: 91, tw: 0, yaw: 0}], [-120, 0, {h: [150, 169], t: 67, tw: 32, yaw: 23, nk: 4}]],
+    cap: ['Petto verso una mano, l’altro braccio disteso a terra', 'Torni al centro e scendi dall’altro lato'],
+    set: 'In ginocchio su un tappetino, ginocchia larghe. Mani a terra davanti a te, molto più larghe delle spalle.', pos: 'Bacino alto sopra le ginocchia, mani ferme a terra, collo rilassato.',
+    ese: ['Piega un gomito e porta petto e testa verso quella mano.', 'L’altro braccio resta disteso: la spalla scende verso il pavimento.', 'Risali al centro e ripeti dall’altra parte.'],
+    cue: 'Fai scivolare il petto da una mano all’altra, sentendo aprirsi la spalla del braccio disteso.', why: REEL + ' Lo propone per la postura: apre petto e spalle, che si chiudono quando si sta incurvati.',
+    err: ['Bacino che si siede sui talloni', 'Mani che si spostano', 'Forzare se la spalla fa male: resta più alto']});
+  ST({id: 'st-90-90-gamba', n: '90/90 con passaggio della gamba (mobilità delle anche)', sm: ['glutei', 'flessori', 'fianchi'], dose: '8-10 per gamba', m: 'Glutei, flessori dell’anca', mm: 'gluteo medio e piccolo, tensore della fascia lata, rotatori dell’anca, flessori dell’anca, obliqui per tenere il busto dritto', st: 'floor', yq: '90 90 hip lift over leg pass mobility',
+    az: .95, tempo: [1.8, .4, 1.8], hold3: {h: [-13, 24, 3], hf: [-13, 24, 3], p: [-.8, 0, 1]},
+    g3: {n: {a: [[89, 212, 74], [168, 199, 76], [182, 212, 20]], p: [[.9, .05, .42], [.1, -1, .15], [-.1, -1, .4]], w: [[-.9, .2, .4], [.75, .25, .6], [.95, .28, .1]]}, f: {a: [164, 212, -3], p: [.2, .04, -1], w: [.5, .05, .86]}},
+    fr: [[0, 0, {h: [120, 207], t: 181}], [0, 0, {h: [120, 207], t: 186}], [0, 0, {h: [120, 207], t: 182}]],
+    cap: ['Seduto in 90/90: una gamba piegata davanti, l’altra di lato con il piede dietro', 'La gamba di lato si alza, passa davanti e il piede si appoggia a terra'],
+    set: 'Seduto a terra su un tappetino, una gamba piegata davanti a te e l’altra piegata di lato, con il piede dietro.', pos: 'Busto alto, mani davanti al petto. Se perdi l’equilibrio appoggia una mano a terra dietro.',
+    ese: ['Solleva da terra la gamba di lato, ginocchio e piede insieme.', 'Portala in avanti e appoggia il piede davanti, ginocchio in alto.', 'Torna indietro lentamente. Finite le ripetizioni, cambia gamba.'],
+    cue: 'La gamba scavalca un ostacolo basso: si muove l’anca, non il busto.', why: REEL + ' Lo propone per chi passa molto tempo seduto: allena l’anca a ruotare in dentro e in fuori con forza.',
+    err: ['Busto che si butta indietro per aiutarsi', 'Trascinare il piede a terra', 'Andare di slancio', 'Insistere se il ginocchio fa male']});
+  /* il piegamento a gambe larghe era disegnato a piedi stretti: ora le gambe sono larghe come dice la spiegazione */
+  { const e = EX.find(x => x.id === 'st-ragdoll'); if (e) { e.g3 = JSON.parse(JSON.stringify(LARGHE)); e.fr.forEach(f => { f[2].h = [150, 125.7]; }); } }
+})();

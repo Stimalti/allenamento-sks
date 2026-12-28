@@ -15,7 +15,7 @@ const FIG3 = (() => {
   const ST_PRIM = JSON.parse(JSON.stringify(ST));
   const ST_RIG = JSON.parse(JSON.stringify(ST)); ST_RIG.seat.h = [120, 165]; ST_RIG.lie.h = [215, 172]; ST_RIG.kneel.h = [150, 168]; ST_RIG.hang.h = [150, 146.6];
   function rigMode(on) { UA = on ? 35 : 36; FA = on ? 34 : 38; /* nel 3D il punto 'mano' e' l'attrezzo stretto nel pugno: gomito->pugno = 34 (polso a 28.5 + 5.5 dentro la mano) */ TH = on ? 46 : 52; SH = on ? 48 : 52; const src = on ? ST_RIG : ST_PRIM; Object.keys(src).forEach(k => { ST[k].h = src[k].h.slice(); }); }
-  const KEYS = ['t','th','sh','tl','lift','ft','hd','ua','fa','ab','tw','zs','cu','sb','roll','lz','pitch','rlx','rly','th2','sh2','ft2','nk','nkl','nkr','cx','dbr'];   // nk/nkl/nkr = testa: flessione avanti (+) o indietro, inclinazione laterale, rotazione (gradi)   // rlx/rly = caviglia della gamba lontana fotogramma per fotogramma (piede sul carrello che scorre); th2/sh2/ft2 = angoli della gamba lontana quando si muove da sola (ex.leg2: footwork e ponte su una gamba)   // pitch = inclinazione di tutto il corpo (dopo il roll) attorno all'asse laterale: testa su/giù; roll = rotazione di tutto il corpo sull'asse lungo (gradi: 90 = sdraiato su un fianco), lz = spostamento laterale delle gambe   // sb = flessione laterale del busto (gradi, + verso destra)   // tw = rotazione del busto (gradi, + verso destra), zs = spostamento laterale delle mani, cu = flessione della colonna (il bacino resta fermo)
+  const KEYS = ['t','th','sh','tl','lift','ft','hd','ua','fa','ab','tw','zs','cu','sb','roll','lz','pitch','yaw','rlx','rly','th2','sh2','ft2','nk','nkl','nkr','cx','dbr'];   // nk/nkl/nkr = testa: flessione avanti (+) o indietro, inclinazione laterale, rotazione (gradi)   // rlx/rly = caviglia della gamba lontana fotogramma per fotogramma (piede sul carrello che scorre); th2/sh2/ft2 = angoli della gamba lontana quando si muove da sola (ex.leg2: footwork e ponte su una gamba)   // pitch = inclinazione di tutto il corpo (dopo il roll) attorno all'asse laterale: testa su/giù; roll = rotazione di tutto il corpo sull'asse lungo (gradi: 90 = sdraiato su un fianco), lz = spostamento laterale delle gambe   // sb = flessione laterale del busto (gradi, + verso destra)   // tw = rotazione del busto (gradi, + verso destra), zs = spostamento laterale delle mani, cu = flessione della colonna (il bacino resta fermo)
   const resolve = (ex, fr) => { const r = Object.assign({tl:58, lift:0, ft:0, hd:0, ab:0}, ST[ex.st], fr[2] || {}, {ua:fr[0], fa:fr[1]}); if (ex.st === 'inc' && ex.inc && !(fr[2] && fr[2].t !== undefined)) r.t = 270 - ex.inc; return r; };   // ex.inc = inclinazione della panca in gradi dall'orizzontale: il busto la segue
   const lerp = (a, b, k) => { const r = {h:[a.h[0]+(b.h[0]-a.h[0])*k, a.h[1]+(b.h[1]-a.h[1])*k]}; KEYS.forEach(n => r[n] = (a[n]??0) + ((b[n]??0)-(a[n]??0))*k); r.k = k; return r; };
   function ik(h, t, l1, l2) {
@@ -271,7 +271,9 @@ const FIG3 = (() => {
     const K = add(H, TH, p.th), A = add(K, SH, p.sh), foot = rig ? footUpFloor(A, add(A, 25, p.sh + 90 + p.ft - 16)) : add(A, 17, p.sh + 90 + p.ft);
     const sbr = (p.sb || 0) * R, SZ = Math.sin(sbr) * p.tl * .85; if (p.sb) { const dy = (1 - Math.cos(sbr)) * p.tl * .6; S[1] += dy; head[1] += dy; }   // flessione laterale: le spalle scendono e si spostano di lato
     const dyn = Math.sin(sbr) * ZN * 1.15;   /* flessione laterale: la spalla del lato verso cui ci si piega scende, l'altra sale */
-    const twr = (p.tw || 0) * R, ZS = (p.zs || 0) + SZ, fwd2 = dir(p.t - 90), SN = [S[0] - ZN * Math.sin(twr) * fwd2[0], S[1] - ZN * Math.sin(twr) * fwd2[1] + dyn, ZN * Math.cos(twr) + SZ], SF = [S[0] + ZN * Math.sin(twr) * fwd2[0], S[1] + ZN * Math.sin(twr) * fwd2[1] - dyn, -ZN * Math.cos(twr) + SZ];   // spalle ruotate dalla torsione del busto
+    const twr = (p.tw || 0) * R, ZS = (p.zs || 0) + SZ, fwd2 = dir(p.t - 90), SN0 = [S[0] - ZN * Math.sin(twr) * fwd2[0], S[1] - ZN * Math.sin(twr) * fwd2[1] + dyn, ZN * Math.cos(twr) + SZ], SF0 = [S[0] + ZN * Math.sin(twr) * fwd2[0], S[1] + ZN * Math.sin(twr) * fwd2[1] - dyn, -ZN * Math.cos(twr) + SZ];
+    /* p.yaw: il busto gira sul bacino attorno alla verticale (gradi, + = verso il lato vicino); le braccia vanno date con palm, hold3 o arm3 */
+    const yw = rig ? (p.yaw || 0) * R : 0, spinV = v => yw ? [v[0] * Math.cos(yw) - v[2] * Math.sin(yw), v[1], v[2] * Math.cos(yw) + v[0] * Math.sin(yw)] : v, spin = v => { if (!yw) return v; const r = spinV([v[0] - H[0], v[1], v[2] || 0]); return [r[0] + H[0], r[1], r[2]]; }, SN = spin(SN0), SF = spin(SF0);   // spalle ruotate dalla torsione del busto
     let E = add(S, UA, p.ua), W = add(E, FA, p.fa);
     let grip = ex.hand ? add(add(E, FA * .84, p.fa), rig ? 6 : 14, p.fa + p.hd) : W;   // polso flesso: l'impugnatura sta poco oltre il polso, nella direzione della mano
     const GZ0 = ex.gz ?? (rig ? (ex.eq === 'bar' ? 40 : ex.eq === 'hb' ? 30 : 30) : (ex.eq === 'bar' ? 27 : 21)), GZ = ex.gz2 !== undefined && p.k !== undefined ? GZ0 + (ex.gz2 - GZ0) * p.k : GZ0, presses = ['lie', 'inc'].includes(ex.st) || (ex.st === 'seat' && p.ua > 120), latW = ex.lat ?? (presses ? 2.1 : 1.0);
@@ -303,7 +305,7 @@ const FIG3 = (() => {
     }
     if (ex.hold3 && rig) {   // mani ferme rispetto al busto
       const uT = dir(p.t), up3 = [uT[0], uT[1], 0], f3 = [fwd2[0] * Math.cos(twr), fwd2[1] * Math.cos(twr), Math.sin(twr)], o3 = [-fwd2[0] * Math.sin(twr), -fwd2[1] * Math.sin(twr), Math.cos(twr)];
-      const at = (v, sg) => va(va(vm(up3, v[0]), vm(f3, v[1])), vm(o3, v[2] * sg)), So = [S[0], S[1], SZ], h = keyAt(ex.hold3.h, p.k), q3 = keyAt(ex.hold3.p || [.2, .3, 1], p.k);
+      const at = (v, sg) => spinV(va(va(vm(up3, v[0]), vm(f3, v[1])), vm(o3, v[2] * sg))), So = spin([S[0], S[1], SZ]), h = keyAt(ex.hold3.h, p.k), q3 = keyAt(ex.hold3.p || [.2, .3, 1], p.k);
       W3n = va(So, at(h, 1)); E3n = ik3(SN, W3n, UA, FA, at(q3, 1), 'n'); g3n = W3n; if (!ex.one) { W3f = va(So, at(ex.hold3.hf || h, -1)); E3f = ik3(SF, W3f, UA, FA, at(q3, -1), 'f'); g3f = W3f; }
       grip = [W3n[0], W3n[1]];
     }
@@ -392,13 +394,13 @@ const FIG3 = (() => {
     P.tiltAll = Math.round(tilt); P.st = ex.st;
     P.gp = ex.cp === 'ankle' ? pt3(A, LN) : (ex.one ? g3n : [g3n[0], g3n[1], 0]);
     if (rig) {
-      const fT = Wv(...fw2(p.t - 90)), up = W3(pt3(S, SZ)).sub(W3(pt3(H, 0))).normalize(), fwd = a => Wv(...fw2(a + 90));
+      const fT = Wv(...fw2(p.t - 90)).applyAxisAngle(Wv(0, 1, 0), -yw), up = W3(spin(pt3(S, SZ))).sub(W3(pt3(H, 0))).normalize(), fwd = a => Wv(...fw2(a + 90));
       const fS = (Sx, Ex, Wx, fb) => bendFront(W3(Sx), W3(Ex), W3(Wx), fb);
       const aimF = (a, b) => { const d = W3(b).sub(W3(a)).normalize(); return Wv(-d.y, d.x, 0); };
       const thF = Wv(...fw2(p.th + 90)), shF = Wv(...fw2(p.sh + 90)), up0 = Wv(0, 1, 0), thF2 = Wv(...fw2(angOf(H, K2) + 90)), shF2 = Wv(...fw2(angOf(K2, A2) + 90));
       const sFar = ex.one ? 5 : p.ua, fFar = ex.one ? 5 : p.fa;
       const far1 = ex.rl || ex.sup || ex.leg2 || ex.rtoe;
-      const J = {H: W3(pt3(H, 0)), S: W3(pt3(S, SZ)), up, front: fT, Pm: Pm2 ? W3(pt3(Pm2, 0)) : null, frontCh: p.tw ? fT.clone().applyAxisAngle(up, -twr) : null,
+      const J = {H: W3(pt3(H, 0)), S: W3(spin(pt3(S, SZ))), up, front: fT, Pm: Pm2 ? W3(spin(pt3(Pm2, 0))) : null, frontCh: p.tw ? fT.clone().applyAxisAngle(up, -twr) : null,
         sh: {R: W3(SN), L: W3(SF)}, el: {R: W3(E3n), L: W3(E3f)}, wr: {R: W3(W3n), L: W3(W3f)},
         armF: {R: fS(SN, E3n, W3n, fwd(p.ua)), L: fS(SF, E3f, W3f, fwd(sFar))},
         presa: ex.presa, psr: ex.dbrot ? p.dbr : undefined,
