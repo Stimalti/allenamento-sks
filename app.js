@@ -798,7 +798,7 @@ function proposeDay(pid) {
   // 3. troppi esercizi → togli gli isolamenti meno importanti oltre l'ottavo
   const removed = new Set(out.filter(o => o.t === 'remove').map(o => o.id)); let n = L.length - removed.size;
   const live0 = L.filter(x => !removed.has(x.e)).map(x => byId[x.e]), onlyAb = live0.filter(e => e.g === 'addome').length === 1;
-  if (n > 9) { live0.filter(e => !(onlyAb && e.g === 'addome')).sort((a, b) => TIER(b) - TIER(a) || exScore(a) - exScore(b)).slice(0, n - 8).forEach(e => { removed.add(e.id); out.push({t: 'remove', id: e.id, title: `Togli “${e.n}”`, why: 'Con più di 9 esercizi la qualità delle ultime serie cala: questo è il meno prioritario.'}); }); n = L.length - removed.size; }
+  if (n > Math.max(9, eqRule() ? eqCfg().n : 0)) { live0.filter(e => !(onlyAb && e.g === 'addome')).sort((a, b) => TIER(b) - TIER(a) || exScore(a) - exScore(b)).slice(0, n - 8).forEach(e => { removed.add(e.id); out.push({t: 'remove', id: e.id, title: `Togli “${e.n}”`, why: 'Con più di 9 esercizi la qualità delle ultime serie cala: questo è il meno prioritario.'}); }); n = L.length - removed.size; }
   // 4. equilibrio spinta/tirata e gambe
   const live = L.filter(x => !removed.has(x.e)).map(x => byId[x.e]), has = g => live.some(e => e.g === g || (e.g2 || []).includes(g));
   const push = live.some(isPush), pull = live.some(isPull), room = () => live.length + out.filter(o => o.t === 'add').length < 9;   /* le aggiunte non devono riportare il giorno sopra i 9 esercizi */
@@ -869,7 +869,7 @@ function weekPropHtml() {
 function applyWeek(w) {
   w.moves.forEach(m => { const L = rtList(m.from), i = L.findIndex(x => x.e === m.e); if (i < 0) return; const [it] = L.splice(i, 1); if (!rtList(m.to).some(x => x.e === m.e)) rtList(m.to).push(it); });
   w.plan.forEach(d => { rtList(d.pid).sort((a, b) => TIER(byId[a.e]) - TIER(byId[b.e])); const old = DB.names[d.pid] || {}; DB.names[d.pid] = {n: old.n || dayName(d.pid), m: d.gl.map(g => GRUPPI[g]).join(', ')}; });
-  save(); if (abRule()) { const f = fqPlan('ab'); if (!f.err && !f.noop) fqApply(f); }   // la regola dell'addome vale anche qui
+  save(); if (abRule() || eqRule()) { const f = fqPlan('ab'); if (!f.err && !f.noop) fqApply(f); }   // la regola dell'addome vale anche qui
   return w.moves.length;
 }
 /* ---------- frequenza di allenamento: monofrequenza (ogni muscolo 1 volta a settimana) o multifrequenza (2 volte) ----------
@@ -918,6 +918,44 @@ function abPlace(days) {   // days: [{pid, items}] senza addome -> un esercizio 
   days.forEach(d => { if (at.has(d.pid)) d.items = abTail([...d.items, at.get(d.pid)]); else if (!d.items.length && raw.some(x => x._from === d.pid)) res.rest.push(d.pid); });
   return res;
 }
+/* ---------- regola personale (v178): lo stesso numero di esercizi in ogni giorno di allenamento (di base 8, addome compreso, stretching escluso) ----------
+   Solo per il proprietario; DB.eqDay = {on, n}. Parte dalla settimana gia' organizzata (mono, multi o com'e') e fa il minimo: 1) se gli esercizi sono troppi ne escono i meno importanti,
+   2) ne sposta dai giorni pieni a quelli corti, 3) se non bastano ripete in un altro giorno esercizi che hai gia' (copie segnate nx: 1), anche se quel muscolo si allena una volta in piu'. */
+const EQ_MIN = 3, EQ_MAX = 12, eqCfg = () => { const q = DB.eqDay || {}; return {on: q.on !== 0, n: Math.max(EQ_MIN, Math.min(EQ_MAX, Math.round(+q.n) || 8))}; };
+const eqRule = () => abOwner() && eqCfg().on, isEx = x => { const e = byId[x.e]; return !!e && !e.str; }, exN = L => L.filter(isEx).length;
+const eqMiss = () => { const n = eqCfg().n; return fqInc().filter(pid => { const L = rtList(pid); return exN(L) > 0 && exN(L) !== n && !(abRule() && !L.some(isTr)); }); };   // giorni (senza lucchetto) con un numero diverso
+const eqGs = L => [...new Set(L.filter(x => isEx(x) && !isAb(x)).map(x => byId[x.e].g))].sort().join();   // muscoli del giorno, addome a parte
+function eqPut(items, x) {   // nel blocco del suo muscolo, o dopo gli esercizi dello stesso tipo: gli altri non cambiano ordine
+  const g = byId[x.e].g, ix = items.map((y, i) => i).filter(i => isEx(items[i])), blk = ix.filter(i => byId[items[i].e].g === g); let k = ix.length ? ix[0] : 0;
+  if (blk.length) { k = blk[0]; blk.forEach(i => { if (fqSort(items[i], x) <= 0) k = i + 1; }); } else ix.forEach(i => { if (TIER(byId[items[i].e]) <= TIER(byId[x.e])) k = i + 1; });
+  items.splice(k, 0, x);
+}
+function eqPlace(days, fix, pref) {   // days: [{pid, items}] (senza addome se c'e' la sua regola, che poi ne mette uno per giorno)
+  const abR = abRule(), n = eqCfg().n, K = n - (abR && fqRaw(days.map(d => d.pid)).some(isAb) ? 1 : 0), mv = x => isEx(x) && !(abR && isAb(x)), T = days.filter(d => d.items.some(mv)), res = {n, moved: 0, add: [], out: [], short: [], tot: 0, need: 0};
+  if (!T.length) return res;
+  const wd = T.map(d => fqWd(d.pid)), gOf = x => byId[x.e].g, cnt = i => T[i].items.filter(mv).length, all = () => T.flatMap((d, i) => d.items.filter(mv).map(x => ({i, x}))), has = (i, e) => T[i].items.some(y => y.e === e), inG = (i, g) => T[i].items.filter(y => mv(y) && gOf(y) === g).length;
+  const fixG = fix.map(pid => ({wd: fqWd(pid), g: new Set(rtList(pid).filter(isEx).map(gOf))})), del = (i, x) => T[i].items.splice(T[i].items.indexOf(x), 1), near = (i, g, skip) => T.filter((d, j) => j !== i && j !== skip && fqAdj(wd[i], wd[j]) && inG(j, g)).length + fixG.filter(f => fqAdj(wd[i], f.wd) && f.g.has(g)).length;
+  const pairing = (i, g) => { const gs = [...new Set(T[i].items.filter(mv).map(gOf))]; return gs.includes(g) ? 0 : (fqOk([...gs, g], K) ? 0 : 14) + 1.5 * gs.reduce((t, h) => t + fqAff(g, h), 0); }, twin = (i, x) => T[i].items.some(y => mv(y) && y !== x && mkey(byId[y.e]) === mkey(byId[x.e])) ? 1 : 0;
+  res.need = K * T.length; res.tot = all().length;
+  for (let guard = 0; guard < 200 && all().length > res.need; guard++) {   // 1) troppi: prima le ripetizioni aggiunte dalla regola, poi gli esercizi meno importanti (mai l'unico di un muscolo, se si puo')
+    const A = all(), c = {}, ids = {}; A.forEach(o => { c[gOf(o.x)] = (c[gOf(o.x)] || 0) + 1; ids[o.x.e] = (ids[o.x.e] || 0) + 1; });
+    const v = o => { const e = byId[o.x.e]; return o.x.nx ? -1000 - cnt(o.i) : (ids[e.id] > 1 ? -200 : 0) + (c[e.g] === 1 ? 200 : 0) + (DB.fav[e.id] ? 40 : 0) + (e.tipo === 'comp' ? 24 : e.tipo === 'semi' ? 10 : 0) + (e.prio ? 4 : 0) - 5 * c[e.g] - cnt(o.i) / 10; };
+    const o = A.reduce((a, b) => v(b) < v(a) ? b : a); del(o.i, o.x); if (!o.x.nx && !all().some(q => q.x.e === o.x.e)) res.out.push(o.x.e);
+  }
+  for (let guard = 0; guard < 200; guard++) {   // 2) dai giorni pieni a quelli corti, il minimo indispensabile
+    let b = null; T.forEach((d, i) => { if (cnt(i) <= K) return; d.items.filter(mv).forEach(x => { const g = gOf(x), left = inG(i, g) - 1, nd = T.filter((q, k) => inG(k, g)).length; T.forEach((q, j) => { if (j === i || cnt(j) >= K || has(j, x.e)) return;
+      const c = pairing(j, g) + (inG(j, g) ? -1 : left ? 5 : 1) + (!left && inG(j, g) && nd === 2 ? 15 : 0) + 6 * near(j, g, left ? -1 : i) + 5 * twin(j, x) + (byId[x.e].tipo === 'comp' ? 2 : 0) - (x._from === q.pid ? 4 : 0) - cnt(i) / 100; if (!b || c < b.c - 1e-9) b = {c, i, j, x}; }); }); });
+    if (!b) break; del(b.i, b.x); if (b.x.nx) b.x._from = T[b.j].pid; eqPut(T[b.j].items, b.x); res.moved++;
+  }
+  const pool = all().map(o => o.x).filter((x, i, L) => !isAb(x) && L.findIndex(y => y.e === x.e) === i);
+  for (let guard = 0; guard < 200; guard++) {   // 3) mancano ancora esercizi: se ne ripete uno che c'e' gia', nel giorno in cui il muscolo e' piu' riposato
+    const i = T.map((d, k) => k).filter(k => cnt(k) < K && !res.short.includes(T[k].pid)).sort((a, b) => cnt(a) - cnt(b))[0]; if (i === undefined) break;
+    const old = pref && pref[T[i].pid] || [], c = x => { const e = byId[x.e], g = e.g, cp = all().filter(o => o.x.e === x.e).length; return (old.includes(x.e) ? -500 : 0) + 8 * (cp - 1) + 2 * T.filter((d, k) => k !== i && inG(k, g)).length + .4 * all().filter(o => gOf(o.x) === g).length + pairing(i, g) + 5 * near(i, g) + 6 * T.filter((d, k) => k !== i && fqAdj(wd[i], wd[k]) && has(k, x.e)).length + 8 * twin(i, x) + (inG(i, g) >= 4 ? 6 : 0) - (DB.fav[e.id] ? 2 : 0) + (e.tipo === 'comp' ? 1 : 0); };
+    const L = pool.filter(x => !has(i, x.e)); if (!L.length) { res.short.push(T[i].pid); continue; }
+    const b = L.map((x, k) => [c(x), k, x]).sort((p, q) => p[0] - q[0] || p[1] - q[1])[0][2], y = {e: b.e, s: b.s, r: b.r, rec: b.rec}; if (b.obj) y.obj = b.obj; y.nx = 1; y._from = T[i].pid; eqPut(T[i].items, y); res.add.push({pid: T[i].pid, e: b.e});
+  }
+  return res;
+}
 const abName = (nm, L) => abRule() && nm && nm.m && L.some(isAb) && !/addom|core/i.test(nm.m) ? {...nm, m: nm.m + ', Addome'} : nm;
 const fqActive = () => DAYS.map(([t]) => dayPid(t)).filter(pid => rtList(pid).some(x => byId[x.e]));   // giorni con esercizi, come sono salvati adesso
 const fqFix = () => { const f = Array.isArray(DB.freqFix) ? DB.freqFix : []; return fqActive().filter(pid => f.includes(pid)); };   // giorni lasciati fuori (🔒): non vengono toccati
@@ -934,16 +972,17 @@ function fqSane() {   // dati salvati da versioni diverse o incompleti: si ripar
   else if (m) { m.names = m.names || {}; m.set = m.set || {}; m.done = m.done || {}; m.nat = m.nat || {}; m.nat.h = m.nat.h || {}; m.nat.c = m.nat.c || {}; m.nat.cn = m.nat.cn || {}; }
   const b = DB.freqBk; if (b && !(b.rt && b.d && b.sig)) delete DB.freqBk; else if (b) { b.names = b.names || {}; b.keys = b.keys || {}; }
   if (DB.freqFix && !Array.isArray(DB.freqFix)) delete DB.freqFix;
+  { const L = fqActive().flatMap(pid => rtList(pid)), own = new Set(L.filter(x => !x.nx).map(x => x.e)); L.forEach(x => { if (x.nx && !own.has(x.e)) { own.add(x.e); delete x.nx; } }); }   // hai tolto l'originale: la ripetizione prende il suo posto
   if (DB.freqMono && fqSnapMatches(DB.freqMono)) fqDropMono();   // la scheda e' gia' tornata com'era: la copia non serve piu'
 }
-const fqDaySig = () => JSON.stringify(DAYS.map(([t]) => rtList(dayPid(t)).filter(x => byId[x.e] && !(abRule() && isAb(x))).map(x => x.e).sort()));   // quali esercizi stanno in quale giorno (senza l'ordine)
+const fqDaySig = () => JSON.stringify(DAYS.map(([t]) => rtList(dayPid(t)).filter(x => byId[x.e] && !x.nx && !(abRule() && isAb(x))).map(x => x.e).sort()));   // quali esercizi stanno in quale giorno (senza l'ordine)
 function fqDropMono() {   // scarta la copia mono; le scorte di pesi che conteneva tornano al loro posto se il posto e' libero
   const S = DB.freqMono; if (!S) return;
   if (S.nat && S.nat.c) Object.keys(S.nat.c).forEach(k => { const c = DB.cur[k]; if (!(c && c.sets && c.sets.some(z => z.kg || z.reps || z.done || z.note))) DB.cur[k] = S.nat.c[k]; });
   delete DB.freqMono;
 }
 function fqSnapMatches(S) {   // ogni giorno della copia ha gli stessi esercizi, nello stesso ordine
-  const ok = x => byId[x.e] && !(abRule() && isAb(x));   // con la regola dell'addome in ogni allenamento contano solo gli altri esercizi
+  const ok = x => byId[x.e] && !x.nx && !(abRule() && isAb(x));   // con la regola dell'addome in ogni allenamento contano solo gli altri esercizi
   return Object.keys(S.rt).every(pid => { const sl = (S.rt[pid] || []).filter(ok).map(y => y.e); return !sl.length || JSON.stringify(sl) === JSON.stringify(rtList(pid).filter(ok).map(x => x.e)); });
 }
 function fqStats(lists) {   // lists: [{pid, items}]; per gruppo: esercizi, serie e giorni in cui compare
@@ -951,19 +990,19 @@ function fqStats(lists) {   // lists: [{pid, items}]; per gruppo: esercizi, seri
 }
 function fqModeOf(pids) {   // com'e' organizzata una serie di giorni: contano i muscoli con almeno 2 esercizi, gli unici che si possono dividere
   if (pids.length < 2) return null;
-  const st = fqStats(pids.map(pid => ({pid, items: rtList(pid)}))), gs = Object.keys(st).filter(g => st[g].n >= 2 && !(g === 'addome' && abRule())), n2 = gs.filter(g => st[g].d >= 2).length;
+  const st = fqStats(pids.map(pid => ({pid, items: rtList(pid).filter(x => !x.nx)}))), gs = Object.keys(st).filter(g => st[g].n >= 2 && !(g === 'addome' && abRule())), n2 = gs.filter(g => st[g].d >= 2).length;
   return n2 === 0 ? 'mono' : n2 === gs.length ? 'multi' : 'misto';
 }
-function fqMode() { const act = fqInc(), fix = fqFix(); return {mode: fqModeOf(act), act, fix}; }   // solo nei giorni da rimodulare
+const eqStOk = () => eqRule() && !!DB.eqSt && DB.eqSt.sig === fqDaySig();   // la scheda e' come l'ha lasciata la regola degli esercizi uguali
+const fqModeNow = pids => { const m = fqModeOf(pids); return m && eqStOk() ? DB.eqSt.m : m; };   // pareggiando i giorni un muscolo puo' finire in un giorno in piu' o in meno: vale la frequenza scelta
+function fqMode() { const act = fqInc(), fix = fqFix(); return {mode: fqModeNow(act), act, fix}; }   // solo nei giorni da rimodulare
 const fqRaw = act => act.flatMap(pid => rtList(pid).filter(x => byId[x.e]).map(x => ({...x, _from: pid})));
-function fqItems(act) {
-  if (abRule()) return fqRaw(act).filter(x => !isAb(x));   // l'addome lo mette abPlace, uno per allenamento
-  const all = fqRaw(fqActive()); if (all.some(x => x.abx)) {   // regola spenta: le ripetizioni aggiunte dalla regola spariscono (se l'originale non c'e' piu' ne resta una)
-    const own = new Set(all.filter(x => !x.abx).map(x => x.e)), keep = new Set(); all.forEach(x => { if (x.abx && !own.has(x.e)) { own.add(x.e); keep.add(x._from + '|' + x.e); } });
-    return fqRaw(act).filter(x => !x.abx || keep.has(x._from + '|' + x.e)).map(x => { delete x.abx; return x; }); }
-   // gli esercizi della settimana tali e quali (anche se uno e' ripetuto in due giorni: il totale non cambia), col giorno di partenza
-  return fqRaw(act);
+function fqItems(act) {   // senza le ripetizioni aggiunte dalle regole (se l'originale non c'e' piu' ne resta una) e, con la sua regola, senza addome (lo mette abPlace)
+  const abR = abRule(), ok = x => !(abR && isAb(x)), cp = x => x.abx || x.nx, all = fqRaw(fqActive()).filter(ok), out = fqRaw(act).filter(ok); if (!all.some(cp)) return out;
+  const own = new Set(all.filter(x => !cp(x)).map(x => x.e)), keep = new Set(); all.forEach(x => { if (cp(x) && !own.has(x.e)) { own.add(x.e); keep.add(x._from + '|' + x.e); } });
+  return out.filter(x => !cp(x) || keep.has(x._from + '|' + x.e)).map(x => { delete x.abx; delete x.nx; return x; });
 }
+const fqAsIs = act => act.map(pid => ({pid, items: fqRaw([pid]).filter(x => !(abRule() && isAb(x)))}));   // i giorni come sono adesso
 function fqSplit(act, fix) {   // multifrequenza: stessi esercizi; solo i muscoli con >=2 esercizi che stanno in 1 giorno si dividono su due giorni, gli altri restano dove sono
   const D = act.length, wd = act.map(p => fqWd(p)), items = fqItems(act), at = {}, N = {}, V = {}, home = {}; act.forEach((p, i) => { at[p] = i; });
   const sets = x => Math.max(1, fqSets(x));
@@ -1025,7 +1064,7 @@ function fqConsolidate(act) {   // monofrequenza senza copia salvata: ogni musco
   return act.map((pid, i) => { const L = items.filter(x => T[byId[x.e].g] === i); return {pid, items: L.some(x => x._from !== pid) ? L.sort(fqSort) : L}; });
 }
 function fqFromSnapshot(act, bk) {   // monofrequenza: la copia salvata da' SOLO giorno e ordine; gli esercizi (serie, ripetizioni, recuperi...) sono sempre quelli salvati adesso
-  const sp = Object.keys(bk.rt).filter(pid => bk.rt[pid] && bk.rt[pid].length), slotsOf = pid => (bk.rt[pid] || []).filter(y => byId[y.e]);
+  const sp = Object.keys(bk.rt).filter(pid => bk.rt[pid] && bk.rt[pid].length), slotsOf = pid => (bk.rt[pid] || []).filter(y => byId[y.e] && !y.nx);
   const days = act.map(pid => ({pid, snap: sp.includes(pid)})), cur = new Map();
   fqItems(act.filter(pid => sp.includes(pid))).forEach(x => { if (!cur.has(x.e)) cur.set(x.e, []); cur.get(x.e).push(x); });   // i giorni che non erano nella copia restano come sono
   const take = (id, ok) => { const q = cur.get(id), i = q ? q.findIndex(ok) : -1; return i < 0 ? null : q.splice(i, 1)[0]; };
@@ -1057,14 +1096,15 @@ function fqPlan(mode) {   // calcolato ogni volta sulla scheda salvata in questo
   fqSane();
   const onlyAb = mode === 'ab';
   if (fqActive().length < (onlyAb ? 1 : 2)) return {err: onlyAb ? 'Nessun giorno con esercizi.' : 'Servono almeno 2 giorni con esercizi per cambiare la frequenza.'};
-  const fix = fqFix(), bk = DB.freqMono, modeAll = fqModeOf(fqActive());
+  const fix = fqFix(), bk = DB.freqMono, modeAll = fqModeNow(fqActive()), eqR = eqRule();
   const sp = bk ? Object.keys(bk.rt).filter(pid => bk.rt[pid] && bk.rt[pid].length && !fix.includes(pid)) : [];
   const snap = mode === 'mono' && sp.length > 0 && (!!bk.sig && bk.sig === fqDaySig() || modeAll !== 'mono');   // la copia serve se la scheda e' come l'ha lasciata l'app, o comunque ancora in multifrequenza (non rifatta in mono a mano)
   const act = snap ? DAYS.map(([t]) => dayPid(t)).filter(pid => !fix.includes(pid) && (fqActive().includes(pid) || sp.includes(pid))) : fqInc();
   if (act.length < (onlyAb ? 1 : 2)) return {err: 'Scegli almeno ' + (onlyAb ? 'un giorno' : '2 giorni') + ' da rimodulare: i giorni con il lucchetto 🔒 restano come sono.'};
-  const f0 = fqModeOf(act);
-  const days = onlyAb ? act.map(pid => ({pid, items: fqItems([pid])})) : mode === 'multi' ? fqSplit(act, fix) : snap ? fqFromSnapshot(act, bk) : f0 === 'mono' ? act.map(pid => ({pid, items: fqItems([pid])})) : fqConsolidate(act), stuck = days.stuck || 0;
-  const sameCore = abRule() && days.every(d => fqPlain(d.items) === fqPlain(rtList(d.pid).filter(x => byId[x.e] && !isAb(x)))), ab = abRule() ? abPlace(days) : null;
+  const f0 = fqModeNow(act);
+  const days = onlyAb || (eqR && f0 === mode && !snap) ? fqAsIs(act) : mode === 'multi' ? fqSplit(act, fix) : snap ? fqFromSnapshot(act, bk) : f0 === 'mono' ? act.map(pid => ({pid, items: fqItems([pid])})) : fqConsolidate(act), stuck = days.stuck || 0;
+  const abR = abRule(), core = x => byId[x.e] && !x.nx && !(abR && isAb(x)), sameCore = (abR || eqR) && days.every(d => fqPlain(d.items.filter(core)) === fqPlain(rtList(d.pid).filter(core)));
+  const eq = eqR ? eqPlace(days, fix, snap ? Object.fromEntries(sp.map(pid => [pid, bk.rt[pid].filter(x => x.nx).map(x => x.e)])) : null) : null, ab = abR ? abPlace(days) : null;   // prima il numero di esercizi, poi l'addome in coda
   const grp = L => FQ_ALL.filter(g => L.some(x => byId[x.e] && byId[x.e].g === g));
   days.forEach(d => { d.groups = grp(d.items); d.moved = d.items.map(x => x._from && x._from !== d.pid ? x._from : null); });
   const fixd = fix.map(pid => { const items = rtList(pid).filter(x => byId[x.e]); return {pid, items, groups: grp(items), fixed: true}; });
@@ -1078,7 +1118,10 @@ function fqPlan(mode) {   // calcolato ogni volta sulla scheda salvata in questo
   const incl = fqStats(days), single = FQ_ALL.filter(g => incl[g] && incl[g].n === 1 && !(g === 'addome' && ab)), dup = FQ_ALL.filter(g => !(g === 'addome' && ab) && fixd.some(f => f.groups.includes(g)) && days.some(d => d.groups.includes(g)));   // single: un solo esercizio; dup: muscolo presente anche in un giorno lasciato fuori
   const noop = days.every(d => fqPlain(d.items) === fqPlain(rtList(d.pid).filter(x => byId[x.e]))), nosplit = mode === 'multi' && !Object.values(incl).some(o => o.n >= 2);
   const empty = days.filter(d => !d.items.length).map(d => d.pid);
-  return {mode: sameCore && !noop ? 'ab' : mode, ab, days, fixd, act, fix, snap, stuck, moves, before, after, warn, single, dup, noop, nosplit, empty, n0: Object.values(before).reduce((t, o) => t + o.n, 0), n1: Object.values(after).reduce((t, o) => t + o.n, 0)};
+  const adj0 = new Set(); if (sameCore) all.forEach(a => all.forEach(b => { if (fqAdj(fqWd(a), fqWd(b))) grp(rtList(a)).forEach(g => { if (grp(rtList(b)).includes(g)) adj0.add(g + fqWd(a) + '|' + fqWd(b)); }); }));
+  if (sameCore && eq) { warn.length = 0; for (let a = 0; a < W.length; a++) for (let b = a + 1; b < W.length; b++) { const wa = fqWd(W[a].pid), wb = fqWd(W[b].pid); if (fqAdj(wa, wb)) W[a].groups.filter(g => g !== 'addome' && W[b].groups.includes(g) && !adj0.has(g + wa + '|' + wb)).forEach(g => { const pr = Math.abs(wa - wb) === 6 ? [W[b], W[a]] : [W[a], W[b]]; warn.push(`${GRUPPI[g]} in due giorni di fila (${dayName(pr[0].pid)} e ${dayName(pr[1].pid)})`); }); } }   // solo quelli nuovi
+  const full = snap && Object.keys(bk.rt).every(pid => !fix.includes(pid) || !(bk.rt[pid] || []).length);   // tutta la copia e' tornata, nessun giorno 🔒 di mezzo
+  return {mode: sameCore && !noop ? 'ab' : mode, eqM: onlyAb ? f0 : mode, full, ab, eq, days, fixd, act, fix, snap, stuck, moves, before, after, warn, single, dup, noop, nosplit, empty, n0: Object.values(before).reduce((t, o) => t + o.n, 0), n1: Object.values(after).reduce((t, o) => t + o.n, 0)};
 }
 function fqDays(mode) {   // scelta dei giorni da rimodulare: toccando un giorno lo si lascia fuori (🔒) e resta com'e'
   const all = fqActive(), fix = fqFix(); if (all.length < 2) return '';
@@ -1087,22 +1130,24 @@ function fqDays(mode) {   // scelta dei giorni da rimodulare: toccando un giorno
    <p class="vnote" style="margin:6px 0 0">${fix.length === 1 ? 'Il giorno con 🔒 resta <b>esattamente com’è</b>, non lo tocco. Tocca di nuovo per rimetterlo dentro.' : fix.length > 1 ? 'I giorni con 🔒 restano <b>esattamente come sono</b>, non li tocco. Tocca un giorno per rimetterlo dentro.' : 'Tocca un giorno per lasciarlo fuori (🔒): resta com’è, con i suoi esercizi, e non lo tocco. Utile se un giorno è dedicato a un solo muscolo, per esempio gli addominali.'}</p>`;
 }
 function fqHtml(mode) {
-  const w = fqPlan(mode), multi = mode === 'multi', abm = mode === 'ab' || w.mode === 'ab', title = abm ? 'Addome a fine allenamento' : multi ? 'Passa alla multifrequenza' : 'Torna alla monofrequenza';
+  const w = fqPlan(mode), multi = mode === 'multi', abm = mode === 'ab' || w.mode === 'ab', eqW = w.eq && (w.eq.moved || w.eq.add.length || w.eq.out.length || w.days.some(d => exN(d.items) !== exN(rtList(d.pid)))), title = abm ? (eqW ? w.eq.n + ' esercizi ogni giorno' : 'Addome a fine allenamento') : multi ? 'Passa alla multifrequenza' : 'Torna alla monofrequenza';
   if (w.err) return `<h2 style="padding-right:44px">🔁 ${title}</h2><p class="vnote">${esc(w.err)}</p>${fqDays(mode)}`;
   const rows = FQ_ALL.filter(g => w.before[g] || w.after[g]).map(g => { const b = w.before[g] || {s: 0, d: 0, n: 0}, a = w.after[g] || {s: 0, d: 0, n: 0}; return `<tr><td>${esc(GRUPPI[g])}</td><td>${b.d}×</td><td>→</td><td><b>${a.d}×</b></td><td class="mut">${a.n} ${a.n === 1 ? 'esercizio' : 'esercizi'}</td></tr>`; }).join('');
   const abR = w.ab, nm1 = id => '“' + esc(byId[id].n.split(' (')[0]) + '”';
   const abTx = !abR ? '' : abR.none ? '<p class="gn" style="margin:8px 0">🎯 La tua regola: un esercizio di addome alla fine di ogni allenamento. Adesso nella scheda non ce n’è nessuno: aggiungine almeno uno e lo metto in tutti i giorni.</p>'
     : `<p class="gn" style="margin:8px 0">🎯 La tua regola: <b>un esercizio di addome alla fine di ogni allenamento</b>.${abR.add.length ? ` Quelli che hai non bastano per tutti i giorni, quindi li alterno e li rimetto anche di ${abR.add.map(p => esc(dayName(p).toLowerCase())).join(', ')}.` : ''}${abR.out.length ? ` Hai più esercizi di addome che allenamenti: ${abR.out.length > 1 ? 'escono' : 'esce'} dalla scheda ${abR.out.map(nm1).join(', ')}. ${abR.out.length > 1 ? 'Restano' : 'Resta'} nella libreria, con pesi e storico.` : ''}${abR.rest.length ? ` ${abR.rest.map(p => esc(dayName(p))).join(', ')}: c’era solo l’addome, quindi ${abR.rest.length > 1 ? 'diventano giorni' : 'diventa un giorno'} di riposo. Per tenerlo com’è, mettilo 🔒.` : ''}</p>`;
-  const intro = abm ? 'Gli altri esercizi restano <b>esattamente dove sono</b>, nello stesso ordine: cambia solo l’addome.' : multi ? 'Ogni muscolo con almeno 2 esercizi viene allenato in <b>due giorni diversi</b> della settimana. <b>Gli ' + (abR ? 'altri ' : '') + 'esercizi restano gli stessi</b>: nessuno aggiunto, tolto o duplicato, con le stesse serie e ripetizioni. Si spostano solo tra i giorni, così ogni muscolo ha due sedute più leggere invece di una lunga. I muscoli già in due dei giorni scelti non si muovono.'
+  const eqL = L => { const m = {}; L.forEach(o => { (m[o.e] = m[o.e] || []).push(dayName(o.pid).slice(0, 3)); }); return Object.entries(m).map(([e, D]) => nm1(e) + ' (' + esc(D.join(', ')) + ')').join(', '); }, q = w.eq, nD = q && w.days.filter(d => exN(d.items)).length;
+  const eqTx = !q ? '' : `<p class="gn" style="margin:8px 0">⚖️ La tua regola: <b>${q.n} esercizi in ogni giorno di allenamento</b>${w.ab && !w.ab.none ? ', addome compreso' : ''}.${q.moved ? ` Ne sposto ${q.moved} tra i giorni.` : ''}${q.add.length ? ` Per arrivarci ripeto esercizi che hai già, anche se quel muscolo si allena una volta in più: ${eqL(q.add)}.` : ''}${q.out.length ? ` Sono più di ${q.n} al giorno, quindi ${q.out.length > 1 ? 'escono' : 'esce'} dalla scheda ${q.out.map(nm1).join(', ')}: ${q.out.length > 1 ? 'restano' : 'resta'} nella libreria, con pesi e storico.${q.n < EQ_MAX ? ' Se vuoi tenerli tutti, scegli un numero più alto.' : ''}` : ''}${q.short.length ? ` ${q.short.map(p => esc(dayName(p))).join(', ')}: non ci arrivo, servono più esercizi diversi nella scheda.` : ''}</p>`;
+  const intro = abm && eqW ? 'Tocco il <b>meno possibile</b>: gli esercizi che non nomino qui sotto restano dove sono.' : abm ? 'Gli altri esercizi restano <b>esattamente dove sono</b>, nello stesso ordine: cambia solo l’addome.' : multi ? 'Ogni muscolo con almeno 2 esercizi viene allenato in <b>due giorni diversi</b> della settimana. <b>Gli ' + (abR ? 'altri ' : '') + 'esercizi restano gli stessi</b>: nessuno aggiunto, tolto o duplicato, con le stesse serie e ripetizioni. Si spostano solo tra i giorni, così ogni muscolo ha due sedute più leggere invece di una lunga. I muscoli già in due dei giorni scelti non si muovono.'
     : w.snap ? `Ritorna la scheda <b>com’era prima</b> (giorni, ordine degli esercizi e nomi)${w.stuck ? ', per quanto possibile' : ''}. Gli esercizi sono quelli che hai <b>adesso</b>: se nel frattempo ne hai aggiunti, tolti o cambiato serie e ripetizioni, resta tutto.`
     : 'Ogni muscolo torna in <b>un solo giorno</b>: lo metto nel giorno dove ha già più esercizi, bilanciando i giorni. Gli ' + (abR ? 'altri ' : '') + 'esercizi restano gli stessi, con le stesse serie e ripetizioni.';
-  const nop = w.noop && !(abm && w.ab && w.ab.none) ? `<p class="gn" style="margin:10px 0">${abm ? '✅ L’addome è già a fine allenamento in tutti i giorni scelti.' : w.nosplit ? 'Nei giorni scelti ogni muscolo ha un solo esercizio: non c’è niente da dividere su due giorni. Aggiungi un secondo esercizio a un muscolo e potrai passare alla multifrequenza.' : `✅ I giorni scelti sono già in ${multi ? 'multifrequenza' : 'monofrequenza'}: non c’è niente da spostare.`}</p>` : '';
-  return `<h2 style="padding-right:44px">${abm ? '🎯' : '🔁'} ${title}</h2>
+  const nop = w.noop && !(abm && w.ab && w.ab.none) ? `<p class="gn" style="margin:10px 0">${abm ? '✅ I giorni scelti seguono già le tue regole.' : w.nosplit ? 'Nei giorni scelti ogni muscolo ha un solo esercizio: non c’è niente da dividere su due giorni. Aggiungi un secondo esercizio a un muscolo e potrai passare alla multifrequenza.' : `✅ I giorni scelti sono già in ${multi ? 'multifrequenza' : 'monofrequenza'}: non c’è niente da spostare.`}</p>` : '';
+  return `<h2 style="padding-right:44px">${abm ? (eqW ? '⚖️' : '🎯') : '🔁'} ${title}</h2>
    ${w.noop ? '' : `<p class="vnote">${intro}</p><p class="vnote" style="margin-top:6px">Parto sempre dalla scheda <b>salvata in questo momento</b>.</p>`}
-   ${nop}${abTx}${fqDays(mode)}
+   ${nop}${eqTx}${abTx}${fqDays(mode)}
    <p class="gn" style="margin:8px 0">Esercizi in settimana: <b>${w.n0} → ${w.n1}</b>${w.n0 === w.n1 ? ' (invariati)' : ''}</p>
    <h3 style="margin:12px 0 6px">${w.noop ? 'La settimana adesso' : 'Come diventa la settimana'}</h3>
-   ${[...w.days, ...w.fixd].sort((p, q) => fqWd(p.pid) - fqWd(q.pid)).map(d => `<div class="dayrow" style="cursor:default;align-items:flex-start"><span class="dn">${esc(dayName(d.pid).slice(0, 3))}</span><span class="t"><b>${d.fixed ? '🔒 ' : ''}${d.groups.map(g => esc(GRUPPI[g])).join(', ') || 'riposo'}</b><small>${d.fixed ? 'invariato · ' : ''}${d.items.length} ${d.items.length === 1 ? 'esercizio' : 'esercizi'} · ${d.items.reduce((t, x) => t + fqSets(x, d.pid), 0)} serie</small><small class="fql">${d.items.map((x, i) => (abR && isAb(x) ? '🎯 ' : '') + esc(byId[x.e].n.split(' (')[0]) + (d.moved && d.moved[i] ? ' <i>(da ' + esc(dayName(d.moved[i]).slice(0, 3)) + ')</i>' : '')).join(' · ')}</small></span></div>`).join('')}
+   ${[...w.days, ...w.fixd].sort((p, q) => fqWd(p.pid) - fqWd(q.pid)).map(d => `<div class="dayrow" style="cursor:default;align-items:flex-start"><span class="dn">${esc(dayName(d.pid).slice(0, 3))}</span><span class="t"><b>${d.fixed ? '🔒 ' : ''}${d.groups.map(g => esc(GRUPPI[g])).join(', ') || 'riposo'}</b><small>${d.fixed ? 'invariato · ' : ''}${q ? pl(exN(d.items), 'esercizio', 'esercizi') + (d.items.length > exN(d.items) ? ' + ' + (d.items.length - exN(d.items)) + ' di stretching' : '') : d.items.length + ' ' + (d.items.length === 1 ? 'esercizio' : 'esercizi')} · ${d.items.reduce((t, x) => t + fqSets(x, d.pid), 0)} serie</small><small class="fql">${d.items.map((x, i) => (abR && isAb(x) ? '🎯 ' : x.nx ? '↻ ' : '') + esc(byId[x.e].n.split(' (')[0]) + (d.moved && d.moved[i] ? ' <i>(da ' + esc(dayName(d.moved[i]).slice(0, 3)) + ')</i>' : '')).join(' · ')}</small></span></div>`).join('')}
    <h3 style="margin:12px 0 6px">Quante volte a settimana per muscolo</h3><table class="fqt"><tbody>${rows}</tbody></table>
    ${multi && w.single.length ? `<p class="vnote">${w.single.map(g => esc(GRUPPI[g])).join(', ')}: con un solo esercizio ${w.single.length > 1 ? 'restano' : 'resta'} una volta a settimana (per allenar${w.single.length > 1 ? 'li' : 'lo'} due volte servono almeno 2 esercizi).</p>` : ''}
    ${w.dup.length ? `<p class="vnote">${w.dup.map(g => esc(GRUPPI[g])).join(', ')}: ${w.dup.length > 1 ? 'compaiono' : 'compare'} anche in un giorno lasciato fuori, che conta come una seduta in più.</p>` : ''}
@@ -1134,8 +1179,8 @@ const fqBkClean = () => { const bk = DB.freqBk; return !!bk && !!bk.sig && !!bk.
 function fqApply(w) {   // w viene da fqPlan, calcolato un attimo prima sulla scheda salvata adesso
   if (w.noop) return false;
   fqSane();
-  const was = fqModeOf(fqActive()), pids = [...new Set([...w.act, ...w.days.map(d => d.pid)])], nameOf = pid => DB.names[pid] ? {...DB.names[pid]} : null;
-  const bk = {d: today(), to: w.mode, rt: {}, names: {}, keys: {}, prevMono: DB.freqMono ? fqClone(DB.freqMono) : null, prevFreq: DB.freq, prevFix: Array.isArray(DB.freqFix) ? DB.freqFix.slice() : null}, orphan = {}, old = {};
+  const was = fqModeNow(fqActive()), pids = [...new Set([...w.act, ...w.days.map(d => d.pid)])], nameOf = pid => DB.names[pid] ? {...DB.names[pid]} : null;
+  const bk = {d: today(), to: w.mode, rt: {}, names: {}, keys: {}, prevMono: DB.freqMono ? fqClone(DB.freqMono) : null, prevFreq: DB.freq, prevFix: Array.isArray(DB.freqFix) ? DB.freqFix.slice() : null, prevEq: DB.eqSt ? fqClone(DB.eqSt) : null}, orphan = {}, old = {};
   pids.forEach(pid => { bk.rt[pid] = fqClone(rtList(pid)); bk.names[pid] = nameOf(pid); old[pid] = nameOf(pid); orphan[pid] = rtList(pid).map((x, i) => byId[x.e] ? null : {i, x}).filter(Boolean); });   // orphan: voci di esercizi non piu' in libreria, restano dove sono
   w.moves.forEach(m => [pk(m.from, m.e), pk(m.to, m.e)].forEach(k => { if (!(k in bk.keys)) bk.keys[k] = {h: DB.hist[k] ? fqClone(DB.hist[k]) : null, c: DB.cur[k] ? fqClone(DB.cur[k]) : null}; }));
   let sn = DB.freqMono;
@@ -1156,6 +1201,7 @@ function fqApply(w) {   // w viene da fqPlan, calcolato un attimo prima sulla sc
     else if (fqPlain(d.items) === fqPlain(bk.rt[d.pid].filter(x => byId[x.e]))) nm = old[d.pid];   // giorno che non cambia: resta com'e'
     else nm = {n: (old[d.pid] && old[d.pid].n) || dayName(d.pid), m: d.groups.map(g => GRUPPI[g]).join(', ')};
     if (w.mode === 'ab') nm = old[d.pid];   // cambia solo l'addome: il nome del giorno resta il tuo
+    if (w.eq && (w.mode === 'ab' || back) && nm && nm.m && eqGs(d.items) !== eqGs(back && back.rt[d.pid] ? back.rt[d.pid] : bk.rt[d.pid])) nm = {...nm, m: d.groups.map(g => GRUPPI[g]).join(', ')};   // pareggiando i giorni sono cambiati i muscoli
     nm = abName(nm, d.items);
     if (w.mode === 'ab' && sn && sn.set && sn.set[d.pid] && old[d.pid] && nm && sn.set[d.pid].n === old[d.pid].n && sn.set[d.pid].m === old[d.pid].m) sn.set[d.pid] = {...nm};
     if (nm) DB.names[d.pid] = nm; else delete DB.names[d.pid];
@@ -1163,11 +1209,11 @@ function fqApply(w) {   // w viene da fqPlan, calcolato un attimo prima sulla sc
   pids.forEach(pid => { const used = new Set(); orphan[pid].forEach(o => { let i = o.i; if (back && back.rt[pid]) { const j = back.rt[pid].findIndex((y, k) => !used.has(k) && fqCanon(y) === fqCanon(o.x)); if (j >= 0) { i = j; used.add(j); } } DB.rt[pid].splice(Math.min(i, DB.rt[pid].length), 0, o.x); }); });   // le voci di esercizi non piu' in libreria tornano al loro posto
   if (w.mode === 'multi') w.days.forEach(d => { if (d.items.length && DB.names[d.pid]) sn.set[d.pid] = {...DB.names[d.pid]}; });
   w.moves.forEach(m => fqMoveKey(m.e, m.from, m.to, nat));
-  if (back) { if (fqSnapMatches(back)) fqDropMono(); }   // la copia resta finche la scheda non e' tornata com'era (per esempio se un giorno e' rimasto 🔒): quando lo rimetti dentro torna tutto
+  if (back) { if (fqSnapMatches(back) || (w.eq && w.full)) fqDropMono(); }   // la copia resta finche la scheda non e' tornata com'era (per esempio se un giorno e' rimasto 🔒): quando lo rimetti dentro torna tutto
   else if (w.mode === 'mono') fqDropMono();
   if (Array.isArray(DB.freqFix)) DB.freqFix = fqFix();
   if (DB.freqMono) DB.freqMono.sig = fqDaySig();
-  DB.freqBk = bk; if (w.mode !== 'ab') DB.freq = DB.freqMono ? 'multi' : w.mode; bk.sig = fqSig(Object.keys(bk.rt), Object.keys(bk.keys)); save();
+  DB.freqBk = bk; if (w.mode !== 'ab') DB.freq = DB.freqMono ? 'multi' : w.mode; if (w.eq && w.eqM) DB.eqSt = {m: w.eqM, sig: fqDaySig()}; else delete DB.eqSt; bk.sig = fqSig(Object.keys(bk.rt), Object.keys(bk.keys)); save();
   return true;
 }
 function fqUndo() {
@@ -1176,20 +1222,23 @@ function fqUndo() {
   Object.entries(bk.keys || {}).forEach(([k, v]) => { if (v.h) DB.hist[k] = v.h; else delete DB.hist[k]; if (v.c) DB.cur[k] = v.c; else delete DB.cur[k]; });   // storico e pesi esattamente come prima
   if (bk.prevMono) DB.freqMono = bk.prevMono; else delete DB.freqMono;
   if (bk.prevFix) DB.freqFix = bk.prevFix; else if ('prevFix' in bk) delete DB.freqFix;
+  if (bk.prevEq) DB.eqSt = bk.prevEq; else delete DB.eqSt;
   delete DB.freqBk; if (bk.prevFreq) DB.freq = bk.prevFreq; else delete DB.freq; save(); return n;
 }
 function fqOpen(mode, keep) {   // anteprima in finestra; keep: dopo un cambio di giorni resta alla stessa altezza
   const y = keep ? $('.sheet').scrollTop : 0; if (!keep) FQLOCK = Date.now() + 450; modal(fqHtml(mode)); if (keep) $('.sheet').scrollTop = y;
   const no = $('#mbody [data-act=no]'); if (no) no.onclick = closeModal;
 }
-function abBox() {   // la vede solo il proprietario
-  if (!abOwner()) return ''; const on = abRule(), miss = on ? abMiss() : [], none = on && !fqRaw(fqActive()).some(isAb), dn = p => esc(dayName(p).slice(0, 3));
+function abBox() {   // le regole personali: le vede solo il proprietario
+  if (!abOwner()) return ''; const on = abRule(), miss = on ? abMiss() : [], none = on && !fqRaw(fqActive()).some(isAb), dn = p => esc(dayName(p).slice(0, 3)), q = eqCfg(), em = q.on ? eqMiss() : [], act = fqActive(), sum = act.reduce((t, p) => t + exN(rtList(p)), 0), fixIt = (miss.length && !none) || em.length;
   return `<h3 style="margin:14px 0 6px">🎯 Addome: la mia regola</h3><div class="chips wrap"><button class="chip ${on ? 'on' : ''}" data-act="abday" aria-pressed="${on}">${on ? '✓ ' : ''}Uno a fine allenamento</button></div>
    <p class="vnote" style="margin:6px 0 0">${!on ? 'Spenta: l’addome segue la frequenza degli altri muscoli.' : none ? 'Attiva, ma nella scheda non c’è nessun esercizio di addome: aggiungine almeno uno.' : miss.length ? `Attiva, in monofrequenza e in multifrequenza. <b>Da sistemare: ${miss.map(dn).join(', ')}</b>.` : 'Attiva, in monofrequenza e in multifrequenza: ogni allenamento finisce con un esercizio di addome. ✅'}</p>
-   ${miss.length && !none ? '<div class="sbar" style="padding:8px 0 0"><button class="primary" style="width:auto;padding:10px 16px" data-act="freqprev" data-m="ab">🎯 Sistema l’addome</button></div>' : ''}`;
+   <h3 style="margin:14px 0 6px">⚖️ Stesso numero di esercizi</h3><div class="chips wrap"><button class="chip ${q.on ? 'on' : ''}" data-act="eqday" aria-pressed="${q.on}">${q.on ? '✓ ' + q.n + ' ogni giorno' : 'Uguali ogni giorno'}</button>${q.on ? `<button class="chip" data-act="eqn" data-d="-1" aria-label="Un esercizio in meno al giorno"${q.n <= EQ_MIN ? ' disabled' : ''}>−</button><button class="chip" data-act="eqn" data-d="1" aria-label="Un esercizio in più al giorno"${q.n >= EQ_MAX ? ' disabled' : ''}>＋</button>` : ''}</div>
+   <p class="vnote" style="margin:6px 0 0">${act.length ? `Adesso: ${act.map(p => dn(p) + ' <b>' + exN(rtList(p)) + '</b>').join(' · ')} (${sum} in tutto). ` : ''}${!q.on ? 'Spenta: ogni giorno può avere un numero diverso.' : em.length ? `<b>Da sistemare: ${em.map(dn).join(', ')}</b>.` : 'Giorni tutti uguali. ✅'}${q.on ? ' L’addome conta, lo stretching no.' : ''}</p>
+   ${fixIt ? `<div class="sbar" style="padding:8px 0 0"><button class="primary" style="width:auto;padding:10px 16px" data-act="freqprev" data-m="ab">${em.length ? '⚖️ Sistema la scheda' : '🎯 Sistema l’addome'}</button></div>` : ''}`;
 }
 function fqCard() {
-  const f = fqMode(), lab = {mono: 'in monofrequenza (ogni muscolo 1 volta a settimana)', multi: 'in multifrequenza (ogni muscolo 2 volte a settimana)', misto: 'a frequenza mista (alcuni muscoli 1 volta, altri 2)'};
+  const f = fqMode(), lab = {mono: 'in monofrequenza (ogni muscolo 1 volta a settimana)', multi: 'in multifrequenza (ogni muscolo ' + (eqRule() ? 'almeno ' : '') + '2 volte a settimana)', misto: 'a frequenza mista (alcuni muscoli 1 volta, altri 2)'};
   const head = '<div class="card"><h2 class="ht">🔁 Frequenza di allenamento</h2>', undo = fqBkClean() ? `<div class="sbar" style="padding:8px 0 0"><button class="ghost" data-act="frequndo">↩ Annulla l'ultimo cambio (${esc(fmtD(DB.freqBk.d))})</button></div>` : '';
   if (fqActive().length < 2) return `${head}<p class="vnote" style="margin:0">Metti esercizi in almeno 2 giorni e qui potrai scegliere se allenare ogni muscolo 1 o 2 volte a settimana: ti riorganizzo io la scheda, con gli stessi esercizi.</p>${fqActive().length ? abBox() : ''}${undo}</div>`;
   if (!f.mode) return `${head}<p class="vnote" style="margin:0">Hai lasciato fuori troppi giorni: ne servono almeno 2 da rimodulare.</p>${fqDays('')}${abBox()}${undo}</div>`;
@@ -1595,7 +1644,7 @@ const psLabel = () => PS.mus.length ? psGroups().map(gName).join(' + ') : 'corpo
 function psBudget(groups, fin) {
   const W = {gambe: 3.1, petto: 3, schiena: 3.2, spalle: 2, bicipiti: 1.5, tricipiti: 1.5, avambracci: 1, addome: 1.5}, CAP = {gambe: 5, petto: 4, schiena: 5, spalle: 4, bicipiti: 3, tricipiti: 3, avambracci: 3, addome: 2};   /* tetto per gruppo: niente "7 bicipiti" */
   const gs = groups.includes('addome') ? groups : groups.concat(['addome']);
-  const N = Math.min(fin === 'forza' ? 7 : 9, Math.max(gs.length, groups.length >= 6 ? 9 : PS_MAX));
+  const N = eqRule() ? Math.max(gs.length, eqCfg().n) : Math.min(fin === 'forza' ? 7 : 9, Math.max(gs.length, groups.length >= 6 ? 9 : PS_MAX));
   const tot = gs.reduce((t, g) => t + W[g], 0), q = {}; let used = 0;
   gs.forEach(g => { q[g] = Math.max(1, Math.floor(N * W[g] / tot)); used += q[g]; });
   if (!groups.includes('addome') || (abRule() && groups.length > 1)) { q.addome = 1; CAP.addome = 1; used = gs.reduce((t, g) => t + q[g], 0); }
@@ -1625,7 +1674,7 @@ function presetBuild(P, atts, groups) {
   gs.forEach(g => { for (let i = 1; i < q[g]; i++) pick(g); });
   const est = () => out.reduce((t, o) => { const pr = presOf(o.ex, P.fin) || presOf(o.ex, 'massa') || {s: 3, rec: '90 s'}; return t + psSets(o.ex, P.fin) * (40 + secs(pr.rec)); }, 0) / 60;   /* stessa stima della valutazione del giorno */
   const nser = () => out.reduce((t, o) => t + psSets(o.ex, P.fin), 0);
-  while (out.length > 5 && (est() > 80 || nser() > 28)) { const cnt = {}; out.forEach(o => { cnt[o.g] = (cnt[o.g] || 0) + 1; }); const g = Object.keys(cnt).filter(x => !(x === 'addome' && cnt[x] === 1)).sort((a, b) => cnt[b] - cnt[a] || (W2[a] || 0) - (W2[b] || 0))[0]; let j = -1; out.forEach((o, i) => { if (o.g === g) j = i; }); if (j < 0) break; out.splice(j, 1); }   /* si toglie prima chi e' piu' rappresentato, poi i gruppi piccoli; l'unico esercizio di core resta */
+  while (out.length > (eqRule() ? eqCfg().n : 5) && (est() > 80 || nser() > 28)) { const cnt = {}; out.forEach(o => { cnt[o.g] = (cnt[o.g] || 0) + 1; }); const g = Object.keys(cnt).filter(x => !(x === 'addome' && cnt[x] === 1)).sort((a, b) => cnt[b] - cnt[a] || (W2[a] || 0) - (W2[b] || 0))[0]; let j = -1; out.forEach((o, i) => { if (o.g === g) j = i; }); if (j < 0) break; out.splice(j, 1); }   /* si toglie prima chi e' piu' rappresentato, poi i gruppi piccoli; l'unico esercizio di core resta */
   return out.sort((a, b) => TIER(a.ex) - TIER(b.ex));
 }
 function presetItems(P, atts) { return presetBuild(P, atts || psAtt()).map(({ex}) => { const pr = presOf(ex, P.fin) || presOf(ex, 'massa') || {s: 3, r: '8-12', rec: '90 s'}; return {e: ex.id, s: psSets(ex, P.fin), r: pr.r, rec: pr.rec, obj: (ex.fin || []).includes(P.fin) ? P.fin : undefined}; }); }
@@ -1890,6 +1939,7 @@ document.addEventListener('click', e => {
   else if (a === 'freqprev') fqOpen(b.dataset.m);
   else if (a === 'freqday') { if (b.dataset.m && Date.now() < FQLOCK) return; const pid = b.dataset.pid; if (!Array.isArray(DB.freqFix)) DB.freqFix = []; const f = DB.freqFix, i = f.indexOf(pid); if (i < 0) f.push(pid); else f.splice(i, 1); DB.freqFix = DB.freqFix.filter(p => fqActive().includes(p)); save(); const open = b.dataset.m && !$('#modal').hidden; render(true); if (open) fqOpen(b.dataset.m, true); const nb = document.querySelector((open ? '#mbody' : '#main') + ' [data-act=freqday][data-pid="' + pid + '"]'); if (nb) nb.focus(); }
   else if (a === 'freqapply') { const w = fqPlan(b.dataset.m); if (w.err) { closeModal(); flash(w.err); return; } if (w.noop) { closeModal(); flash('Niente da spostare'); return; } NAVLOCK = Date.now() + 600; fqApply(w); closeModal(); prepEdit = false; go('home'); flash(w.mode === 'ab' ? '✓ Addome a fine allenamento' : '✓ Rimodulata in ' + (w.mode === 'multi' ? 'multifrequenza' : 'monofrequenza')); }
+  else if (a === 'eqday' || a === 'eqn') { if (!abOwner()) return; const q = eqCfg(); DB.eqDay = a === 'eqday' ? {on: q.on ? 0 : 1, n: q.n} : {on: 1, n: Math.max(EQ_MIN, Math.min(EQ_MAX, q.n + (+b.dataset.d || 0)))}; save(); render(true); flash(DB.eqDay.on ? '⚖️ ' + DB.eqDay.n + ' esercizi ogni giorno' : 'Numero di esercizi libero'); }
   else if (a === 'abday') { if (!abOwner()) return; DB.abDay = abRule() ? 0 : 1; save(); render(true); flash(DB.abDay ? '🎯 Regola dell’addome attiva' : 'Regola dell’addome spenta'); }
   else if (a === 'frequndo') { NAVLOCK = Date.now() + 600; ask('Ripristinare la scheda com’era prima dell’ultimo cambio di frequenza?', 'Ripristina', () => { NAVLOCK = Date.now() + 600; fqUndo(); prepEdit = false; go('home'); flash('✓ Scheda ripristinata'); }); }
   else if (a === 'weekapply') { const w = proposeWeek(); if (!w || !w.moves.length) { closeModal(); return; } ask('Spostare ' + pl(w.moves.length, 'esercizio', 'esercizi') + ' tra i giorni come proposto?', 'Sposta', () => { const n = applyWeek(w); prepEdit = false; go('home'); flash('✓ ' + pl(n, 'esercizio spostato', 'esercizi spostati') + ': settimana riorganizzata'); }); }
