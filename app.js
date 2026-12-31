@@ -55,6 +55,7 @@ function fixDB(d) { if (!d.notes || typeof d.notes !== 'object') d.notes = {}; i
     const add = L => { if (!Array.isArray(L) || L.some(x => x && x.e === 's-facepull')) return; const i = L.findIndex(x => x && x.e === 'b-row-cavo-larga-neutra'); if (i >= 0) L.splice(i + 1, 0, {e: 's-facepull', s: 3, r: '15-20', rec: '60 s'}); };
     if (d.seeds.ven164) { add(d.rt && d.rt.gA); add(d.freqMono && d.freqMono.rt && d.freqMono.rt.gA); } }
   if (!d.seeds.fa161) { d.seeds.fa161 = 1; d.fav['b-lat-maniglie-panca'] = 1; }
+  if (!d.seeds.fa179) { d.seeds.fa179 = 1; ['st-gomiti-muretto', 'st-porta-petto', 'st-schiena-blocco', 'st-wall-angels-seduto', 'st-w-prono', 'st-affondo-muro', 'st-estensione-prono-bordo'].forEach(id => { d.fav[id] = 1; }); }   /* i sette esercizi contro la gobba del reel di Marco Sergi, chiesti tra i preferiti */
   if (!d.seeds.fa176) { d.seeds.fa176 = 1; ['st-ponte-oscillante', 'st-ragdoll-laterale', 'st-ponte-inverso', 'st-petto-laterale-ginocchio', 'st-90-90-gamba'].forEach(id => { d.fav[id] = 1; }); }   /* i cinque stretching del reel di Angel Franquines, chiesti tra i preferiti */
   if (!d.seeds.fa174) { d.seeds.fa174 = 1; d.fav['b-lat-singolo'] = 1; }   /* lat machine a un braccio, chiesta tra i preferiti (reel di Kiitan Oke) */
   if (!d.seeds.fa173) { d.seeds.fa173 = 1; d.fav['p-pushdown-petto'] = 1; }   /* jackhammer push down (petto basso), chiesto tra i preferiti */

@@ -1,5 +1,54 @@
 /* Video di riferimento (solo link alla fonte originale: nessun video e' incluso nell'app). Tempi indicativi. */
 const VIDEOS = {
+"st-gomiti-muretto": [
+{
+"u": "https://www.facebook.com/share/r/1APhic5ND2/",
+"n": "Marco Sergi · «Riduci la gobba con questi esercizi»: gomiti sul muretto e petto che scende, a 0:00-0:09",
+"v": "179"
+}
+],
+"st-porta-petto": [
+{
+"u": "https://www.facebook.com/share/r/1APhic5ND2/",
+"n": "Marco Sergi · «Riduci la gobba con questi esercizi»: avambracci sugli stipiti e corpo avanti oltre la porta, a 0:09-0:16",
+"v": "179"
+}
+],
+"st-schiena-blocco": [
+{
+"u": "https://www.facebook.com/share/r/1APhic5ND2/",
+"n": "Marco Sergi · «Riduci la gobba con questi esercizi»: in ginocchio, schiena alta all’indietro sull’appoggio, a 0:16-0:25",
+"v": "179"
+}
+],
+"st-wall-angels-seduto": [
+{
+"u": "https://www.facebook.com/share/r/1APhic5ND2/",
+"n": "Marco Sergi · «Riduci la gobba con questi esercizi»: seduto al muro, braccia che scorrono in alto, a 0:25-0:33",
+"v": "179"
+}
+],
+"st-w-prono": [
+{
+"u": "https://www.facebook.com/share/r/1APhic5ND2/",
+"n": "Marco Sergi · «Riduci la gobba con questi esercizi»: prono, gomiti e mani che si sollevano da terra, a 0:33-0:41",
+"v": "179"
+}
+],
+"st-affondo-muro": [
+{
+"u": "https://www.facebook.com/share/r/1APhic5ND2/",
+"n": "Marco Sergi · «Riduci la gobba con questi esercizi»: affondo lungo con le mani in alto sul muro, a 0:41-0:50",
+"v": "179"
+}
+],
+"st-estensione-prono-bordo": [
+{
+"u": "https://www.facebook.com/share/r/1APhic5ND2/",
+"n": "Marco Sergi · «Riduci la gobba con questi esercizi»: prono oltre il bordo, testa e petto che salgono, a 0:50-0:58",
+"v": "179"
+}
+],
 "st-ponte-oscillante": [
 {
 "u": "https://www.facebook.com/share/r/1Fuv2HiFbn/",

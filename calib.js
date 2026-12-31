@@ -3409,3 +3409,72 @@ Object.entries({'sm-panca':[[152.2,152.2],[80,180]], 'sm-incl':[[157.2,157.2],[5
   /* il piegamento a gambe larghe era disegnato a piedi stretti: ora le gambe sono larghe come dice la spiegazione */
   { const e = EX.find(x => x.id === 'st-ragdoll'); if (e) { e.g3 = JSON.parse(JSON.stringify(LARGHE)); e.fr.forEach(f => { f[2].h = [150, 125.7]; }); } }
 })();
+
+/* ===== v179: «Riduci la gobba», dal reel di Marco Sergi =====
+   Sette esercizi per aprire petto e spalle e rinforzare la schiena alta: nessuno c'era gia' in questa forma. */
+(() => {
+  const REEL = 'Dal reel di Marco Sergi «Riduci la gobba con questi esercizi».';
+  const ST = o => { if (EX.some(e => e.id === o.id)) return; const s = EX.find(e => e.str && e.sm[0] === o.sm[0]); EX.push(Object.assign({a: 'Corpo libero', str: true, tipo: 'str', g: s && s.g, fin: ['tonificare', 'massa', 'forza'], prio: false, sets: 3, dyn: true, isom: false, tempo: [1.6, .5, 1.6]}, o)); };
+  const NUCA = [25, -7, 17], DITA = [.2, -.3, -.92];   // mani dietro la testa: polso di lato, dita verso il centro della nuca
+  ST({id: 'st-gomiti-muretto', n: 'Petto giù con i gomiti su un muretto (spalle e schiena alta)', sm: ['spalle', 'dorsali', 'postura', 'petto'], dose: '15-20 ripetizioni', m: 'Dorsali, deltoidi, tricipiti', mm: 'in allungamento gran dorsale, capo lungo del tricipite, gran rotondo e pettorali; si estende la schiena alta', st: 'stand', yq: 'standing elbows on wall thoracic extension shoulder stretch',
+    blk: [205, 252, 111], ank: [119, 212], gz: 24, tempo: [2, .8, 1.8],
+    fr: [[70, 186, {h: [123.9, 123.0], t: 120, cu: 0, nk: 6}], [82, 206, {h: [117.5, 120.0], t: 109, cu: 0, nk: 16}], [97, 232, {h: [114.8, 117.3], t: 101, cu: -8, nk: 28}], [111, 250, {h: [117.2, 116.5], t: 98, cu: -20, nk: 38}]],
+    cap: ['Gomiti sul muretto, busto inclinato in avanti', 'Petto che scende sotto i gomiti, mani verso la schiena'],
+    set: 'In piedi davanti a un muretto, un tavolo o una panca alta (all’altezza del bacino). Appoggia i gomiti sul bordo, larghi come le spalle, e fai due passi indietro.', pos: 'Bacino sopra i piedi, ginocchia morbide, schiena lunga.',
+    ese: ['Piega i gomiti e lascia andare le mani verso la schiena.', 'Fai scendere il petto e la testa sotto la linea dei gomiti, espirando.', 'Fermati un secondo, risali di poco e ripeti.'],
+    cue: 'È il petto che scende, non la pancia: i gomiti restano fermi sul bordo.', why: REEL + ' Raddrizza la schiena alta e apre le spalle, che nella postura curva restano chiuse in avanti.',
+    err: ['Inarcare solo la zona lombare', 'Gomiti che si aprono', 'Rimbalzare in fondo', 'Insistere se la spalla dà una fitta']});
+  ST({id: 'st-porta-petto', n: 'Apertura del petto sulla porta, a due braccia', sm: ['petto', 'spalle', 'postura', 'braccia'], dose: '15-20 ripetizioni', m: 'Pettorali, deltoidi', mm: 'in allungamento gran pettorale, piccolo pettorale e deltoide anteriore; lavorano i muscoli tra le scapole', st: 'stand', yq: 'doorway pec stretch both arms dynamic',
+    door: [158, 52], ank: [132, 212], az: .85, presa: 'pro', tempo: [1.6, .8, 1.6], arm3: {n: [[[.47, .1, .88], [0, -1, .05]], [[.02, .06, 1], [0, -1, .05]], [[-.45, 0, .89], [0, -1, .05]]], f: 'm'},
+    fr: [[0, 0, {h: [133.6, 118.6], t: 179}], [0, 0, {h: [143.4, 119.3], t: 173}], [0, 0, {h: [153, 121], t: 167, nk: -4}]],
+    cap: ['Avambracci sugli stipiti, gomiti all’altezza delle spalle', 'Petto avanti oltre la porta, scapole che si avvicinano'],
+    set: 'In piedi nel vano di una porta, gomiti piegati a 90° e all’altezza delle spalle, avambracci e palmi appoggiati ai due stipiti.', pos: 'Corpo in linea dalla testa ai piedi, addome attivo, collo lungo.',
+    ese: ['Lascia andare tutto il corpo in avanti attraverso la porta.', 'Quando senti aprirsi il petto fermati un secondo e respira.', 'Torna indietro spingendo con gli avambracci e ripeti.'],
+    cue: 'Passa con lo sterno oltre la porta, non con la pancia.', why: REEL + ' Il petto accorciato tira le spalle in avanti: allungarlo dai due lati insieme aiuta a riportarle indietro.',
+    err: ['Inarcare la schiena per andare più avanti', 'Spalle che salgono verso le orecchie', 'Gomiti sotto le spalle', 'Forzare se la spalla fa male davanti']});
+  ST({id: 'st-schiena-blocco', n: 'Apertura della schiena alta in ginocchio, su un appoggio basso', sm: ['dorsali', 'postura', 'petto', 'flessori'], dose: '15-20 ripetizioni', m: 'Dorsali, pettorali, addominali', mm: 'mobilità della schiena alta in estensione; in allungamento pettorali, addominali e dorsali; lavorano gli erettori della parte alta', st: 'kneel', benchSt: 'kneel', yq: 'kneeling thoracic extension over box hands behind head',
+    blk: [52, 105, 151], tempo: [2.2, .8, 2],
+    ct: [-.12, .8, 4], hold3: {h: NUCA, d: DITA, p: [[.5, .9, .7], [.4, .7, 1], [.2, .3, 1]]},
+    fr: [[118, 260, {h: [155.4, 169], th: 12, sh: -90, ft: 60, t: 182}], [140, 280, {h: [149.3, 170.8], th: 20, sh: -90, ft: 60, t: 212, cu: -22}], [170, 310, {h: [144.1, 173], th: 27, sh: -90, ft: 60, t: 250, cu: -42, nk: -4}]],
+    cap: ['In ginocchio davanti all’appoggio, mani dietro la testa', 'Schiena alta sull’appoggio, petto aperto verso il cielo'],
+    set: 'In ginocchio su un tappetino con le spalle a un appoggio stabile alto come il bacino (cubo, panca bassa, divano). Mani dietro la testa.', pos: 'Ginocchia larghe come il bacino, addome attivo, la testa pesa nelle mani.',
+    ese: ['Vai indietro con calma finché le scapole toccano il bordo.', 'Lascia aprire la schiena alta sopra l’appoggio, gomiti larghi, ed espira.', 'Fermati un secondo e torna su con gli addominali.'],
+    cue: 'Ti pieghi all’altezza delle scapole, non della zona lombare.', why: REEL + ' È il movimento contrario alla gobba: la schiena alta si estende invece di incurvarsi.',
+    err: ['Buttarsi indietro di colpo', 'Tirare la testa con le mani', 'Appoggiare la zona lombare sul bordo', 'Usare un appoggio che si muove']});
+  ST({id: 'st-wall-angels-seduto', n: 'Angeli al muro da seduto (braccia che scorrono in alto)', sm: ['postura', 'spalle', 'petto', 'dorsali'], dose: '15-20 ripetizioni', m: 'Deltoidi, trapezio, romboidi', mm: 'trapezio medio e basso, romboidi, dentato, deltoidi; in allungamento pettorali e dorsali; gli erettori tengono dritta la schiena', st: 'floor', yq: 'seated wall slides wall angels',
+    wall: 95, az: .95, presa: 'pro', tempo: [1.8, .5, 1.8], arm3: {n: [[[-.12, .5, .86], [-.04, -1, .12]], [[-.12, -.35, .93], [-.04, -1, -.02]], [[-.12, -.94, .32], [-.05, -1, -.06]]], f: 'm'},
+    fr: [[0, 0, {h: [110, 208], t: 180}], [0, 0, {h: [110, 208], t: 180}], [0, 0, {h: [110, 208], t: 180}]],
+    cap: ['Seduto con la schiena al muro, braccia a “W”', 'Braccia in alto, sempre a contatto con il muro'],
+    set: 'Seduto a terra con bacino, schiena e testa contro il muro, gambe distese davanti. Gomiti piegati, dorso delle mani e avambracci al muro.', pos: 'Costole basse, mento leggermente rientrato. Se non riesci a stare dritto siediti su un cuscino.',
+    ese: ['Fai scorrere le braccia verso l’alto senza staccarle dal muro.', 'Arriva fin dove la zona lombare resta ferma.', 'Riporta giù i gomiti stringendo le scapole.'],
+    cue: 'Mani, gomiti e schiena restano incollati al muro.', why: REEL + ' Da seduto le gambe non possono aiutare: lavorano solo le spalle e i muscoli che tengono dritta la schiena.',
+    err: ['Staccare la zona lombare dal muro', 'Spalle che salgono verso le orecchie', 'Mani che si staccano', 'Andare veloce']});
+  ST({id: 'st-w-prono', n: 'Tirate delle spalle da prono (braccia a “W”)', sm: ['postura', 'spalle', 'dorsali'], dose: '15-20 ripetizioni (tieni 1-2 s)', m: 'Trapezio, romboidi, deltoidi', mm: 'trapezio medio e basso, romboidi, deltoidi posteriori, sottospinato e piccolo rotondo', st: 'floor', yq: 'prone W raise scapular retraction floor',
+    az: .8, presa: 'pro', tempo: [1.3, .9, 1.5], arm3: {n: [[[.05, .32, .95], [1, .06, .05]], [[-.12, -.42, .9], [1, -.02, .02]]], f: 'm'},
+    fr: [[0, 0, {t: 90, h: [140, 206], th: -90, sh: -90, ft: -60, nk: 4}], [0, 0, {t: 93, h: [140, 206], th: -90, sh: -90, ft: -60, nk: 2}]],
+    cap: ['Prono, gomiti piegati a 90° e mani a terra', 'Gomiti e mani su insieme, scapole vicine'],
+    set: 'Sdraiato a pancia in giù, fronte verso il pavimento, gomiti piegati a 90° all’altezza delle spalle, palmi a terra.', pos: 'Collo lungo, glutei e addome attivi, piedi a terra.',
+    ese: ['Stringi le scapole e solleva da terra gomiti e mani insieme.', 'Tieni 1-2 secondi in alto.', 'Scendi lentamente e ripeti.'],
+    cue: 'Tira i gomiti verso il soffitto con le scapole, non con le mani.', why: REEL + ' Rinforza i muscoli che tengono indietro le spalle: allungare il petto senza rinforzare la schiena dura poco.',
+    err: ['Alzare la testa e guardare avanti', 'Sollevare solo le mani', 'Spalle verso le orecchie', 'Slanci']});
+  ST({id: 'st-affondo-muro', n: 'Affondo al muro con le mani in alto (schiena e spalle)', sm: ['dorsali', 'spalle', 'flessori', 'postura'], dose: '30 s per lato', dyn: false, isom: true, hold: '30 s per lato', tempo: [1.6, .5, 1.8], m: 'Dorsali, deltoidi, flessori dell’anca', mm: 'in allungamento gran dorsale, pettorali, deltoidi, flessori dell’anca e polpaccio della gamba dietro; si estende la schiena alta', st: 'stand', yq: 'wall lunge overhead reach thoracic extension stretch',
+    wall: 221, presa: 'pro', palm: [214, 67], pdir: 180, gz: 24, ank: [172, 212], rtoe: [58, 219], ct: [-.1, .88, 4.5],
+    fr: [[45, 150, {h: [134, 130], t: 148}], [150, 149, {h: [140, 160], t: 145, cu: -25, nk: -4}]],
+    cap: ['Mani alte sul muro, un piede avanti e uno indietro', 'Affondo profondo, petto verso il muro, braccia distese'],
+    set: 'In piedi davanti a un muro, mani in alto larghe come le spalle. Porta un piede molto indietro, sull’avampiede; l’altro resta vicino al muro.', pos: 'Ginocchio davanti piegato, gamba dietro distesa, mani ferme al muro.',
+    ese: ['Piega la gamba davanti e abbassa il bacino.', 'Lascia scendere il petto tra le braccia, verso il muro.', 'Tieni 30 secondi respirando, poi cambia gamba.'],
+    cue: 'Una linea lunga dalle mani al tallone dietro, con il petto che si apre.', why: REEL + ' Allunga insieme dorsali, spalle e flessori dell’anca: le tre zone che tirano il corpo in avanti.',
+    err: ['Inarcare solo la zona lombare', 'Gomiti che si piegano', 'Trattenere il respiro', 'Piede davanti troppo lontano dal muro']});
+  ST({id: 'st-estensione-prono-bordo', n: 'Estensioni di schiena e collo da prono, busto oltre il bordo', sm: ['postura', 'lombare', 'collo', 'dorsali'], dose: '15-20 ripetizioni', m: 'Erettori spinali, trapezio, romboidi', mm: 'erettori spinali della parte alta e bassa, trapezio, romboidi, estensori del collo; aiutano i glutei', st: 'floor', benchSt: 'none', yq: 'prone back extension off bench hands behind head',
+    blk: [8, 170, 172, 60], tempo: [1.8, .8, 2],
+    ct: [-.1, .62, 4], hold3: {h: [[25, 7, 17], [25, -2, 17], NUCA], d: [[-.25, -.3, -.92], [0, -.3, -.92], DITA], p: [[.2, .9, .8], [.4, .6, 1], [.5, .3, 1]]},
+    fr: [[10, 130, {h: [122, 160], th: -90, sh: -90, ft: -60, t: 66, cu: 25, nk: 30}], [45, 160, {h: [122, 160], th: -90, sh: -90, ft: -60, t: 95, cu: 0, nk: 12}], [80, 190, {h: [122, 160], th: -90, sh: -90, ft: -60, t: 124, cu: -24, nk: 0}]],
+    cap: ['Prono, petto sul bordo, testa e gomiti in basso', 'Busto sollevato, scapole vicine, sguardo avanti e in basso'],
+    set: 'Sdraiato a pancia in giù su un piano stabile (panca, letto rigido), con testa e spalle oltre il bordo. Mani dietro la testa.', pos: 'Bacino e gambe fermi sul piano: se serve, fatti tenere i piedi.',
+    ese: ['Lascia scendere testa e spalle oltre il bordo.', 'Srotola la schiena verso l’alto: prima il collo, poi la schiena alta.', 'Fermati un secondo e scendi lentamente.'],
+    cue: 'Apri i gomiti e solleva lo sterno, senza tirare la testa.', why: REEL + ' Rinforza tutta la catena dietro, dal collo alla zona lombare: è quella che ti tiene dritto.',
+    err: ['Tirare la testa con le mani', 'Salire di slancio', 'Salire oltre il punto comodo per la zona lombare', 'Usare un piano che si ribalta']});
+  /* l'abbraccio: la schiena si inarcava (segno di cu al contrario) e le braccia restavano davanti; ora si arrotonda e le mani arrivano sulle spalle opposte */
+  const ab = EX.find(e => e.id === 'st-abbraccio-schiena');
+  if (ab) { delete ab.lin; Object.assign(ab, {az: .7, arm3: {n: [[[.8, .5, -.25], [-.12, -.62, -.78]], [[.84, .42, -.34], [-.2, -.5, -.84]]], f: [[[.86, .24, .25], [-.2, -.42, .88]], [[.88, .2, .34], [-.3, -.3, .9]]]}, fr: [[0, 0, {t: 180}], [0, 0, {t: 160, cu: 28, nk: 24}]]}); }
+})();

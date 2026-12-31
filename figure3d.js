@@ -154,6 +154,8 @@ const FIG3 = (() => {
     else if (st === 'floor') { P.push(box(pt3([50,FLOOR-2],0), pt3([230,FLOOR-2],0), 4, 46, '#2a7fb8')); if (ex.eq === 'cable' && !ex.cp) P.push(box(pt3([218,FLOOR-34],0), pt3([218,FLOOR],0), 5, 46, pad)); }   // pedana solo per i rematori seduti a terra
     else if (st === 'kneel') { P.push(box(pt3([60,FLOOR-2],0), pt3([200,FLOOR-2],0), 4, 46, '#2a7fb8')); }
     if (ex.wall !== undefined) P.push(Object.assign(box(pt3([ex.wall, FLOOR], 0), pt3([ex.wall, 40], 0), 6, 150, '#a9b3c6'), {m: 3}));   // muro dietro la schiena (wall sit), semitrasparente: da dietro non copre la figura
+    if (ex.blk) P.push(box(pt3([ex.blk[0], (ex.blk[2] + FLOOR) / 2], 0), pt3([ex.blk[1], (ex.blk[2] + FLOOR) / 2], 0), FLOOR - ex.blk[2], ex.blk[3] || 90, '#5b6680'));   // blocco pieno fino a terra (muretto, cubo): [x inizio, x fine, altezza del piano, larghezza]
+    if (ex.door) { const [dx, dz] = ex.door; [-1, 1].forEach(sg => P.push(Object.assign(box(pt3([dx, FLOOR], (dz + 13) * sg), pt3([dx, 18], (dz + 13) * sg), 7, 26, '#a9b3c6'), {m: 3}))); P.push(Object.assign(box(pt3([dx - 3.5, 13], 0), pt3([dx + 3.5, 13], 0), 10, 2 * dz + 52, '#a9b3c6'), {m: 3})); }   // vano di una porta: [x, meta' larghezza], semitrasparente
     const bb = ex.bench === 'bulg' ? [36, 90, 188] : Array.isArray(ex.bench) ? ex.bench : null;   // panca in un punto preciso: [x inizio, x fine, altezza del piano]
     if (bb) { P.push(box(pt3([bb[0],bb[2]],0), pt3([bb[1],bb[2]],0), 9, bb[3] || D, pad)); P.push(cyl(pt3([bb[0]+12,bb[2]+5],-12), pt3([bb[0]+12,FLOOR],-12), 2.5, c), cyl(pt3([bb[1]-10,bb[2]+5],12), pt3([bb[1]-10,FLOOR],12), 2.5, c)); }
   }
@@ -212,6 +214,7 @@ const FIG3 = (() => {
 
   const W3 = p => new THREE.Vector3((p[0] - 150) / 100, (FLOOR - p[1]) / 100, (p[2] || 0) / 100);
   const Wv = (x, y, z) => new THREE.Vector3(x, y, z);
+  const spineTxt = (ex, tilt) => { const c = (ex.fr || []).map(f => f[2] && f[2].cu || 0), a = Math.min(0, ...c), b = Math.max(0, ...c), up = a <= -15, dn = b >= 15; return up && dn ? 'la schiena si arrotonda e si inarca' : up ? 'schiena alta che si inarca (petto aperto)' : dn ? 'la schiena si arrotonda' : tilt > 5 ? 'schiena dritta (neutra)' : 'schiena dritta'; };   // dice il vero anche quando il movimento piega la schiena (cu)
   function bendFront(S, E, Wr, fb) {   // lato verso cui si piega l'avambraccio (= lato del bicipite); a braccio quasi teso sfuma verso fb senza scatti
     const u = E.clone().sub(S).normalize(), w = Wr.clone().sub(S), perp = w.sub(u.clone().multiplyScalar(w.dot(u)));
     const L = perp.length(), k = Math.max(0, Math.min(1, (L - .02) / .06));
@@ -242,7 +245,7 @@ const FIG3 = (() => {
      ex.ank = [x, y, angolo del piede]  caviglia piantata: il ginocchio si piega quanto serve (ponte, hip thrust, step-up); ex.ank2 = gamba lontana (con ex.leg2)
      ex.rtoe = [x, y]  punta del piede lontano piantata: con ex.rl la caviglia segue i fotogrammi, senza rl la gamba lontana e' tesa
      ex.palm = [x, y] o un punto per fotogramma: palmi appoggiati (polso in quel punto, dita verso ex.pdir gradi: 90 avanti, 180 in su); ex.palmS = 'n' | 'f' solo un braccio
-     ex.hold3 = {h: [su, avanti, fuori], p: polo del gomito}: mani ferme rispetto al busto (alla testa, al petto), nelle coordinate del busto
+     ex.hold3 = {h: [su, avanti, fuori], p: polo del gomito, d: direzione delle dita (con d i pollici guardano in basso e i palmi stanno contro la nuca)}: mani ferme rispetto al busto (alla testa, al petto), nelle coordinate del busto
      ex.g3 = {n: {a: [caviglia...], p: [polo del ginocchio...], w: [direzione del piede...]}, f: ... | 'm' (specchio)}: gambe in 3D, un valore per fotogramma */
   const FOOT = 25, angOf = (a, b) => Math.atan2(b[0] - a[0], b[1] - a[1]) / R;
   function legTo(H, A, dirK) {   // ginocchio dal lato dirK (+1 = avanti rispetto alla linea anca-caviglia vista da destra)
@@ -309,7 +312,11 @@ const FIG3 = (() => {
       W3n = va(So, at(h, 1)); E3n = ik3(SN, W3n, UA, FA, at(q3, 1), 'n'); g3n = W3n; if (!ex.one) { W3f = va(So, at(ex.hold3.hf || h, -1)); E3f = ik3(SF, W3f, UA, FA, at(q3, -1), 'f'); g3f = W3f; }
       grip = [W3n[0], W3n[1]];
     }
-    let tipN = ex.hand, tipF = ex.hand && !ex.one;
+    let tipN = ex.hand, tipF = ex.hand && !ex.one, thumb = null;
+    if (ex.hold3 && ex.hold3.d && rig) {   // direzione delle dita, nelle coordinate del busto (es. mani dietro la testa: verso il centro)
+      const uT = dir(p.t), v = keyAt(ex.hold3.d, p.k), at = sg => spinV(vn([uT[0] * v[0] + fwd2[0] * v[1], uT[1] * v[0] + fwd2[1] * v[1], v[2] * sg]));
+      thumb = spinV([-uT[0], -uT[1], 0]); g3n = va(lerp3(E3n, W3n, .84), vm(at(1), 8)); tipN = true; if (!ex.one) { g3f = va(lerp3(E3f, W3f, .84), vm(at(-1), 8)); tipF = true; }
+    }
     if (ex.palm && rig) {   // palmi piantati: il polso non si muove, il gomito si adatta
       const pm = keyAt(ex.palm, p.k), F2 = FA * .84, pd = dir(ex.pdir ?? 90), pu = vn([pe[0], pe[1], 0]), put = (Sx, sg, key) => {
         const Pw = [pm[0], pm[1], sg * GZ], Ex = ik3(Sx, Pw, UA, F2, [pu[0], pu[1], sg * latW], key), v = vs(Pw, Ex); return [Ex, va(Ex, vm(v, 1 / .84)), [Pw[0] + pd[0] * 8, Pw[1] + pd[1] * 8, Pw[2]]]; };
@@ -409,7 +416,7 @@ const FIG3 = (() => {
         footUp: {R: aimF(A, foot), L: aimF(A2, f2)}};
       const holds = ['bar', 'db', 'jam', 'hb', 'dip'].includes(ex.eq) || (ex.eq === 'cable' && ex.cp !== 'ankle');
       if (holds) { J.obj = {R: W3(g3n)}; if (!ex.one) J.obj.L = W3(g3f); }
-      if (tipN || tipF) { J.tip = {}; if (tipN) J.tip.R = W3(g3n); if (tipF) J.tip.L = W3(g3f); }   // polso flesso/esteso: la mano punta verso l'impugnatura (o sta appoggiata di palmo)
+      if (tipN || tipF) { J.tip = {}; if (tipN) J.tip.R = W3(g3n); if (tipF) J.tip.L = W3(g3f); } if (thumb) J.thumb = {R: Wv(thumb[0], -thumb[1], thumb[2]), L: Wv(thumb[0], -thumb[1], thumb[2])};   // polso flesso/esteso: la mano punta verso l'impugnatura (o sta appoggiata di palmo)
       if (ex.ko && !ex.g3) [['R', 1], ['L', -1]].forEach(([sd, sg]) => { if (sd === 'L' && far1) return; const hp = [H[0], H[1], sg * LN], a3 = [A[0], A[1], sg * (LN + zA) + lz * 1.3], md = vm(va(hp, a3), .5), pl = vs([K[0], K[1], sg * (LN + zK) + lz], md); if (vl(pl) > 2) J.kn[sd] = W3(ik3(hp, a3, TH, SH, pl)); });
       ['R', 'L'].forEach((sd, i) => {   // mano libera che arriva a terra: si appoggia di palmo, le dita non entrano nel pavimento
         if ((J.obj && J.obj[sd]) || (J.tip && J.tip[sd])) return; const w = J.el[sd].clone().lerp(J.wr[sd], .84), u = J.wr[sd].clone().sub(J.el[sd]).normalize(); if (w.y + u.y * .216 > .012 || w.y < .012) return;
@@ -707,7 +714,7 @@ const FIG3 = (() => {
         }
         while (pool.length > prims.length) group.remove(pool.pop());
         const PR = ex.presaTxt || {pro: 'prona (palmi in giù / in avanti, pollici verso l’interno)', sup: 'supina (palmi in su / verso di te, pollici verso l’esterno)', neu: 'neutra (palmi che si guardano)'}[ex.eq || ex.a !== 'Corpo libero' ? ex.presa : null];   // ex.presaTxt: descrizione su misura (es. braccia lungo i fianchi: «palmi in avanti»)
-        const back = ex.ref && ex.ref.cap ? ex.ref.cap : ex.st === 'inc' ? 'schiena appoggiata alla panca inclinata a ' + (ex.inc || 45) + '° (angolo arancione)' : ex.benchSt === 'ht' ? 'scapole appoggiate al bordo della panca' : ex.st === 'lie' ? 'schiena appoggiata alla panca piana' : (prims.tiltAll > 5 ? 'busto inclinato di circa ' + prims.tiltAll + '° dalla verticale, schiena dritta (neutra)' : 'busto verticale, schiena dritta');
+        const back = ex.ref && ex.ref.cap ? ex.ref.cap : ex.st === 'inc' ? 'schiena appoggiata alla panca inclinata a ' + (ex.inc || 45) + '° (angolo arancione)' : ex.benchSt === 'ht' ? 'scapole appoggiate al bordo della panca' : ex.st === 'lie' ? 'schiena appoggiata alla panca piana' : (prims.tiltAll > 5 ? 'busto inclinato di circa ' + prims.tiltAll + '° dalla verticale' : 'busto verticale') + ', ' + spineTxt(ex, prims.tiltAll);
         cap.innerHTML = '<b>' + esc3((k < .5 ? ex.cap[0] : ex.cap[1]) ?? ex.cap[0] ?? '') + '</b><br>' + (PR ? 'Presa ' + esc3(PR) + ' · ' : '') + esc3(back);
       }
       if (!rigInst) { mM.opacity = .28 + .34 * k; mM.emissiveIntensity = .35 + .5 * k; }
