@@ -1,5 +1,47 @@
 /* Video di riferimento (solo link alla fonte originale: nessun video e' incluso nell'app). Tempi indicativi. */
 const VIDEOS = {
+"st-prono-t-rotazioni": [
+{
+"u": "https://www.facebook.com/share/r/199YijWPdp/",
+"n": "Igor Burdin · «New year. New shoulders.» (spalle da prono): 1 di 6, braccia a “T” che ruotano insieme, a 0:00-0:02",
+"v": "180"
+}
+],
+"st-prono-mani-ferme-alt": [
+{
+"u": "https://www.facebook.com/share/r/199YijWPdp/",
+"n": "Igor Burdin · «New year. New shoulders.» (spalle da prono): 2 di 6, mani ferme a terra e gomiti alternati, a 0:02-0:04",
+"v": "180"
+}
+],
+"st-prono-testa-schiena": [
+{
+"u": "https://www.facebook.com/share/r/199YijWPdp/",
+"n": "Igor Burdin · «New year. New shoulders.» (spalle da prono): 3 di 6, mani dalla testa alla schiena, a 0:04-0:07",
+"v": "180"
+}
+],
+"st-prono-t-rotazioni-alt": [
+{
+"u": "https://www.facebook.com/share/r/199YijWPdp/",
+"n": "Igor Burdin · «New year. New shoulders.» (spalle da prono): 4 di 6, braccia a “T” alternate, a 0:07-0:09",
+"v": "180"
+}
+],
+"st-prono-mani-ferme": [
+{
+"u": "https://www.facebook.com/share/r/199YijWPdp/",
+"n": "Igor Burdin · «New year. New shoulders.» (spalle da prono): 5 di 6, mani ferme a terra e gomiti insieme, a 0:09-0:11",
+"v": "180"
+}
+],
+"st-prono-tergicristallo": [
+{
+"u": "https://www.facebook.com/share/r/199YijWPdp/",
+"n": "Igor Burdin · «New year. New shoulders.» (spalle da prono): 6 di 6, avambracci opposti a gomiti piegati, a 0:11-0:13",
+"v": "180"
+}
+],
 "st-gomiti-muretto": [
 {
 "u": "https://www.facebook.com/share/r/1APhic5ND2/",

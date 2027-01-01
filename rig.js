@@ -175,6 +175,8 @@ const RIG = (() => {
       const Mt = basis(dv, fz); lastZ[name] = new THREE.Vector3(0, 0, 1).applyMatrix4(Mt).normalize(); const sy = len / rest[i].len, lat = Math.sqrt(K * sy);
       bn.position.copy(a); bn.quaternion.setFromRotationMatrix(Mt); bn.scale.set(lat, sy, lat);
     }
+    // avambraccio a meta' tra omero e mano: la torsione si divide tra gomito e polso
+    const halfF = (a, b, u) => { const x = a.clone().addScaledVector(u, -a.dot(u)).normalize(), y = b.clone().addScaledVector(u, -b.dot(u)).normalize(), m = x.clone().add(y); return m.lengthSq() > .02 ? m.normalize() : x; };
     // J: {H,S,up,front, sh:{L,R}, el, wr(palma), armF, hip, kn, an, toe, legF, footUp}
     function pose(J) {
       const up = J.up, H = J.H, S = J.S, front = J.front;
@@ -201,12 +203,12 @@ const RIG = (() => {
         if (J.thumb && J.thumb[s]) hf = J.thumb[s].clone();   // verso del pollice dato dall'esercizio (mani dietro la testa: pollici in basso, palmi contro la nuca)
         lastHf[s] = hf.clone();
         if (J.obj && J.obj[s]) { const hd0 = tip.clone().sub(wrist).normalize(), pn0 = (s === 'R' ? hf.clone().cross(hd0) : hd0.clone().cross(hf)).normalize().multiplyScalar(-.013); wrist.add(pn0); tip.add(pn0); }   // l'attrezzo sta dentro il pugno, sul lato del palmo (la mano si sposta verso il dorso)
-        setBone('clav' + s, N, sh, front); setBone('armU' + s, sh, el, J.psr !== undefined ? J.armF[s].clone().multiplyScalar(1 - .9 * Math.max(0, Math.cos(J.psr * Math.PI / 180))).addScaledVector(hf, .9 * Math.max(0, Math.cos(J.psr * Math.PI / 180))) : J.presa === 'sup' ? J.armF[s].clone().multiplyScalar(.1).addScaledVector(hf, .9) : J.presa === 'semi' ? J.armF[s].clone().multiplyScalar(.5).addScaledVector(hf, .5) : J.armF[s]);   /* presa supina: anche l'omero ruota un po' verso l'esterno, cosi' la torsione non resta tutta al gomito (niente strappo nella pelle) */ setBone('armF' + s, el, wrist, J.presa ? hf : J.armF[s]); setBone('hand' + s, wrist, tip, hf); // l'avambraccio ruota con la presa (prono-supinazione)
+        setBone('clav' + s, N, sh, front); setBone('armU' + s, sh, el, J.psr !== undefined ? J.armF[s].clone().multiplyScalar(1 - .9 * Math.max(0, Math.cos(J.psr * Math.PI / 180))).addScaledVector(hf, .9 * Math.max(0, Math.cos(J.psr * Math.PI / 180))) : J.presa === 'sup' ? J.armF[s].clone().multiplyScalar(.1).addScaledVector(hf, .9) : J.presa === 'semi' ? J.armF[s].clone().multiplyScalar(.5).addScaledVector(hf, .5) : J.armF[s]);   /* presa supina: anche l'omero ruota un po' verso l'esterno, cosi' la torsione non resta tutta al gomito (niente strappo nella pelle) */ setBone('armF' + s, el, wrist, J.thumbF ? halfF(hf, J.armF[s], u) : J.presa ? hf : J.armF[s]); setBone('hand' + s, wrist, tip, hf); // l'avambraccio ruota con la presa (prono-supinazione)
         { const hbI = IDX['hand' + s], hb = bones[hbI]; hb.updateMatrix();
           const Mm = hb.matrix.clone().multiply(inv[hbI]), obj = J.obj && J.obj[s], target = obj || J.H;
           const hd = tip.clone().sub(wrist).normalize(), ax = hf.clone().addScaledVector(hd, -hf.dot(hd)).normalize();
           const mapP = q => V3(s === 'L' ? q : [-q[0], q[1], q[2]]).applyMatrix4(Mm);
-          const CURL = obj ? {fi: [58, 88, 52], fm: [64, 95, 55], fr: [70, 100, 55], fp: [76, 100, 58], ft: [38, 46]} : {fi: [10, 16, 10], fm: [13, 18, 12], fr: [16, 20, 12], fp: [20, 22, 14], ft: [8, 10]};
+          const CURL = obj ? {fi: [58, 88, 52], fm: [64, 95, 55], fr: [70, 100, 55], fp: [76, 100, 58], ft: [38, 46]} : J.fist ? {fi: [70, 95, 60], fm: [74, 98, 60], fr: [78, 100, 60], fp: [80, 100, 60], ft: [0, 0]} : {fi: [10, 16, 10], fm: [13, 18, 12], fr: [16, 20, 12], fp: [20, 22, 14], ft: [8, 10]};
           const chain = (F, sg) => { const ang = CURL[F.n], pts = F.q.map(mapP), out = [pts[0]]; let cum = 0, dir = null;
             for (let k = 0; k < pts.length - 1; k++) { const d0 = pts[k + 1].clone().sub(pts[k]), L = d0.length();
               cum += ang[k] * Math.PI / 180 * sg; const d = d0.normalize().applyAxisAngle(ax, cum); out.push(out[k].clone().addScaledVector(d, L)); }

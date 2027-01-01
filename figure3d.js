@@ -154,7 +154,7 @@ const FIG3 = (() => {
     else if (st === 'floor') { P.push(box(pt3([50,FLOOR-2],0), pt3([230,FLOOR-2],0), 4, 46, '#2a7fb8')); if (ex.eq === 'cable' && !ex.cp) P.push(box(pt3([218,FLOOR-34],0), pt3([218,FLOOR],0), 5, 46, pad)); }   // pedana solo per i rematori seduti a terra
     else if (st === 'kneel') { P.push(box(pt3([60,FLOOR-2],0), pt3([200,FLOOR-2],0), 4, 46, '#2a7fb8')); }
     if (ex.wall !== undefined) P.push(Object.assign(box(pt3([ex.wall, FLOOR], 0), pt3([ex.wall, 40], 0), 6, 150, '#a9b3c6'), {m: 3}));   // muro dietro la schiena (wall sit), semitrasparente: da dietro non copre la figura
-    if (ex.blk) P.push(box(pt3([ex.blk[0], (ex.blk[2] + FLOOR) / 2], 0), pt3([ex.blk[1], (ex.blk[2] + FLOOR) / 2], 0), FLOOR - ex.blk[2], ex.blk[3] || 90, '#5b6680'));   // blocco pieno fino a terra (muretto, cubo): [x inizio, x fine, altezza del piano, larghezza]
+    if (ex.blk) P.push(box(pt3([ex.blk[0], (ex.blk[2] + FLOOR) / 2], 0), pt3([ex.blk[1], (ex.blk[2] + FLOOR) / 2], 0), FLOOR - ex.blk[2], ex.blk[3] || 90, ex.blk[4] || '#5b6680'));   // blocco pieno fino a terra (muretto, cubo): [x inizio, x fine, altezza del piano, larghezza, colore]
     if (ex.door) { const [dx, dz] = ex.door; [-1, 1].forEach(sg => P.push(Object.assign(box(pt3([dx, FLOOR], (dz + 13) * sg), pt3([dx, 18], (dz + 13) * sg), 7, 26, '#a9b3c6'), {m: 3}))); P.push(Object.assign(box(pt3([dx - 3.5, 13], 0), pt3([dx + 3.5, 13], 0), 10, 2 * dz + 52, '#a9b3c6'), {m: 3})); }   // vano di una porta: [x, meta' larghezza], semitrasparente
     const bb = ex.bench === 'bulg' ? [36, 90, 188] : Array.isArray(ex.bench) ? ex.bench : null;   // panca in un punto preciso: [x inizio, x fine, altezza del piano]
     if (bb) { P.push(box(pt3([bb[0],bb[2]],0), pt3([bb[1],bb[2]],0), 9, bb[3] || D, pad)); P.push(cyl(pt3([bb[0]+12,bb[2]+5],-12), pt3([bb[0]+12,FLOOR],-12), 2.5, c), cyl(pt3([bb[1]-10,bb[2]+5],12), pt3([bb[1]-10,FLOOR],12), 2.5, c)); }
@@ -302,10 +302,11 @@ const FIG3 = (() => {
     }
     if (ex.arm3) {   /* braccia date in 3D: [direzione spalla→gomito, direzione gomito→polso] (x lungo il busto, y verso il pavimento, z laterale) */
       const off = (b, d, L) => { const n = Math.hypot(d[0], d[1], d[2]) || 1; return [b[0] + d[0] / n * L, b[1] + d[1] / n * L, b[2] + d[2] / n * L]; };
-      const A3 = ex.arm3, seq = v => Array.isArray(v[0][0]) ? [sl3(v.map(x => x[0]), p.k), sl3(v.map(x => x[1]), p.k)] : v;   // una coppia di direzioni, oppure una coppia per fotogramma (arco nello spazio)
+      const A3 = ex.arm3, seq = (v, k = p.k) => Array.isArray(v[0][0]) ? [sl3(v.map(x => x[0]), k), sl3(v.map(x => x[1]), k)] : v;   // una coppia di direzioni, oppure una coppia per fotogramma (arco nello spazio)
       if (A3.n) { const v = seq(A3.n); E3n = off(SN, v[0], UA); W3n = off(E3n, v[1], FA); g3n = W3n; }
-      if (A3.f) { const v = A3.f === 'm' ? seq(A3.n).map(x => [x[0], x[1], -x[2]]) : seq(A3.f); E3f = off(SF, v[0], UA); W3f = off(E3f, v[1], FA); g3f = W3f; }
+      if (A3.f) { const v = A3.f === 'm' || A3.f === 'alt' ? seq(A3.n, A3.f === 'alt' ? 1 - (p.k || 0) : p.k).map(x => [x[0], x[1], -x[2]]) : seq(A3.f); E3f = off(SF, v[0], UA); W3f = off(E3f, v[1], FA); g3f = W3f; }
     }
+    /* ex.hand3 = {t: direzioni del pollice, d: direzioni delle dita} del lato vicino, una per fotogramma (coordinate di arm3); l'altro lato segue arm3.f: 'm' specchiato, 'alt' specchiato e in controtempo; fist: pugno chiuso con il pollice fuori */
     if (ex.hold3 && rig) {   // mani ferme rispetto al busto
       const uT = dir(p.t), up3 = [uT[0], uT[1], 0], f3 = [fwd2[0] * Math.cos(twr), fwd2[1] * Math.cos(twr), Math.sin(twr)], o3 = [-fwd2[0] * Math.sin(twr), -fwd2[1] * Math.sin(twr), Math.cos(twr)];
       const at = (v, sg) => spinV(va(va(vm(up3, v[0]), vm(f3, v[1])), vm(o3, v[2] * sg))), So = spin([S[0], S[1], SZ]), h = keyAt(ex.hold3.h, p.k), q3 = keyAt(ex.hold3.p || [.2, .3, 1], p.k);
@@ -313,6 +314,12 @@ const FIG3 = (() => {
       grip = [W3n[0], W3n[1]];
     }
     let tipN = ex.hand, tipF = ex.hand && !ex.one, thumb = null;
+    let th3 = null;
+    if (ex.hand3 && ex.arm3 && rig) {
+      const k2 = ex.arm3.f === 'alt' ? 1 - (p.k || 0) : p.k, mz = v => [v[0], v[1], -v[2]], Q = ex.hand3;
+      th3 = {R: sl3(Q.t, p.k), L: mz(sl3(Q.t, k2))};
+      if (Q.d) { g3n = va(lerp3(E3n, W3n, .84), vm(sl3(Q.d, p.k), 8)); g3f = va(lerp3(E3f, W3f, .84), vm(mz(sl3(Q.d, k2)), 8)); tipN = tipF = true; }
+    }
     if (ex.hold3 && ex.hold3.d && rig) {   // direzione delle dita, nelle coordinate del busto (es. mani dietro la testa: verso il centro)
       const uT = dir(p.t), v = keyAt(ex.hold3.d, p.k), at = sg => spinV(vn([uT[0] * v[0] + fwd2[0] * v[1], uT[1] * v[0] + fwd2[1] * v[1], v[2] * sg]));
       thumb = spinV([-uT[0], -uT[1], 0]); g3n = va(lerp3(E3n, W3n, .84), vm(at(1), 8)); tipN = true; if (!ex.one) { g3f = va(lerp3(E3f, W3f, .84), vm(at(-1), 8)); tipF = true; }
@@ -416,7 +423,8 @@ const FIG3 = (() => {
         footUp: {R: aimF(A, foot), L: aimF(A2, f2)}};
       const holds = ['bar', 'db', 'jam', 'hb', 'dip'].includes(ex.eq) || (ex.eq === 'cable' && ex.cp !== 'ankle');
       if (holds) { J.obj = {R: W3(g3n)}; if (!ex.one) J.obj.L = W3(g3f); }
-      if (tipN || tipF) { J.tip = {}; if (tipN) J.tip.R = W3(g3n); if (tipF) J.tip.L = W3(g3f); } if (thumb) J.thumb = {R: Wv(thumb[0], -thumb[1], thumb[2]), L: Wv(thumb[0], -thumb[1], thumb[2])};   // polso flesso/esteso: la mano punta verso l'impugnatura (o sta appoggiata di palmo)
+      if (tipN || tipF) { J.tip = {}; if (tipN) J.tip.R = W3(g3n); if (tipF) J.tip.L = W3(g3f); } if (th3) { J.thumb = {R: Wv(th3.R[0], -th3.R[1], th3.R[2]), L: Wv(th3.L[0], -th3.L[1], th3.L[2])}; J.thumbF = true; J.fist = !!ex.hand3.fist; }
+      if (thumb) J.thumb = {R: Wv(thumb[0], -thumb[1], thumb[2]), L: Wv(thumb[0], -thumb[1], thumb[2])};   // polso flesso/esteso: la mano punta verso l'impugnatura (o sta appoggiata di palmo)
       if (ex.ko && !ex.g3) [['R', 1], ['L', -1]].forEach(([sd, sg]) => { if (sd === 'L' && far1) return; const hp = [H[0], H[1], sg * LN], a3 = [A[0], A[1], sg * (LN + zA) + lz * 1.3], md = vm(va(hp, a3), .5), pl = vs([K[0], K[1], sg * (LN + zK) + lz], md); if (vl(pl) > 2) J.kn[sd] = W3(ik3(hp, a3, TH, SH, pl)); });
       ['R', 'L'].forEach((sd, i) => {   // mano libera che arriva a terra: si appoggia di palmo, le dita non entrano nel pavimento
         if ((J.obj && J.obj[sd]) || (J.tip && J.tip[sd])) return; const w = J.el[sd].clone().lerp(J.wr[sd], .84), u = J.wr[sd].clone().sub(J.el[sd]).normalize(); if (w.y + u.y * .216 > .012 || w.y < .012) return;
@@ -592,11 +600,12 @@ const FIG3 = (() => {
     const scene = new THREE.Scene(), cam = new THREE.PerspectiveCamera(32, 1, .1, 50);
     renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
     // studio: luce chiave calda, riempimento freddo, controluce, pavimento scuro con ombra morbida
-    scene.add(new THREE.HemisphereLight(0xffffff, 0x2a3142, .6));
-    const dl = new THREE.DirectionalLight(0xfff4e6, 1.15); dl.position.set(2.4, 5, 3.2); dl.castShadow = true; dl.shadow.mapSize.set(2048, 2048);
+    const lu = ex.cam && ex.cam.luce || 1;   // visto dall'alto il busto prono prende tutta la luce: si abbassa
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x2a3142, .6 * lu));
+    const dl = new THREE.DirectionalLight(0xfff4e6, 1.15 * lu); dl.position.set(2.4, 5, 3.2); dl.castShadow = true; dl.shadow.mapSize.set(2048, 2048);
     Object.assign(dl.shadow.camera, {left: -2.6, right: 2.6, top: 3, bottom: -2, near: .5, far: 14}); dl.shadow.bias = -.0006; dl.shadow.radius = 4; scene.add(dl);
     const dl2 = new THREE.DirectionalLight(0xa9bdff, .35); dl2.position.set(-3, 2, -2); scene.add(dl2);
-    const dl3 = new THREE.DirectionalLight(0xffffff, .55); dl3.position.set(0, 3.5, -4); scene.add(dl3);   // controluce: stacca il manichino dallo sfondo
+    const dl3 = new THREE.DirectionalLight(0xffffff, .55 * lu * lu); dl3.position.set(0, 3.5, -4); scene.add(dl3);   // controluce: stacca il manichino dallo sfondo
     const floor = new THREE.Mesh(new THREE.CircleGeometry(2.0, 64), new THREE.MeshStandardMaterial({color: 0x303850, roughness: .92}));
     floor.rotation.x = -Math.PI / 2; floor.position.y = -.005; floor.receiveShadow = true; scene.add(floor);
     const ring = new THREE.Mesh(new THREE.RingGeometry(1.97, 2.0, 64), new THREE.MeshBasicMaterial({color: 0xff6b35, transparent: true, opacity: .55})); ring.rotation.x = -Math.PI / 2; scene.add(ring);
@@ -623,11 +632,12 @@ const FIG3 = (() => {
         for (let i = 0; i < L.length - 1; i++) { const a = V(L[i]), b = V(L[i + 1]), d = b.clone().sub(a), len = d.length(); if (len < 1e-4) continue; const c = new THREE.Mesh(gCylR(1), tMat); c.position.copy(a).add(b).multiplyScalar(.5); c.quaternion.setFromUnitVectors(up, d.normalize()); c.scale.set(.9 / S3, len, .9 / S3); c.renderOrder = 20; trail.add(c); }
       });
     }
+    // ex.cam = {el: altezza di partenza della camera, alto: true = inquadra solo busto, testa e braccia, luce: intensita'}
     // inquadratura: testa, mani e piedi restano visibili per tutto il movimento (si allontana e si centra solo se serve)
     function autoFrame() {
       if (!rigInst || !o.ct) return; resize(); const pts = [];
       for (let i = 0; i <= 12; i++) { const k = i / 12, pp = poseAt(k); pp.showM = false; if (ex.lin && o.lw) linearize(pp, k); const J = geo(ex, pp, true).J; if (!J) continue;
-        pts.push(J.S.clone().addScaledVector(J.up, .066).addScaledVector(J.neckUp || J.up, .37)); ['L', 'R'].forEach(s => { pts.push(J.toe[s].clone(), J.wr[s].clone().add(J.wr[s].clone().sub(J.el[s]).normalize().multiplyScalar(J.obj ? .05 : .13))); }); }
+        pts.push(J.S.clone().addScaledVector(J.up, .066).addScaledVector(J.neckUp || J.up, .37)); ['L', 'R'].forEach(s => { if (!(ex.cam && ex.cam.alto)) pts.push(J.toe[s].clone()); pts.push(J.wr[s].clone().add(J.wr[s].clone().sub(J.el[s]).normalize().multiplyScalar(J.obj ? .05 : .13))); }); }
       ikReset(); o.lastUa = undefined; const ct = o.ct.slice(), tg = Math.tan(16 * Math.PI / 180);
       for (let n = 0; n < 60; n++) {
         cam.position.set(ct[0] + Math.sin(o.base) * Math.cos(o.el2) * ct[2], ct[1] + .05 + Math.sin(o.el2) * ct[2] * .6, Math.cos(o.base) * Math.cos(o.el2) * ct[2]); cam.lookAt(ct[0], ct[1], 0); cam.updateMatrixWorld();
@@ -656,7 +666,7 @@ const FIG3 = (() => {
     const cap = el.querySelector('.figcap'), btns = el.querySelectorAll('.figbtns button[data-k]:not([data-k=m]):not([data-k=t])'), mb = el.querySelector('.mbtn'), tb = el.querySelector('.tbtn'), vbtn = el.querySelectorAll('.views button'), leg = el.querySelector('.legend3d');
     const legTxt = 'In arancione i muscoli che lavorano: ' + ex.m + '. Linea azzurra: percorso della mano, della barra o del piede (verde = partenza, arancione = arrivo). Linea bianca: verticale di riferimento, per capire se il movimento è dritto, in diagonale o ad arco.';
     leg.textContent = legTxt;
-    const o = {el, renderer, showM: true, hold: null, t0: performance.now(), az: 0, el2: .22, drag: false, idle: 0, dead: false, lastW: 0};
+    const o = {el, renderer, showM: true, hold: null, t0: performance.now(), az: 0, el2: ex.cam && ex.cam.el || .22, drag: false, idle: 0, dead: false, lastW: 0};
     active = o;
     const V = (p) => new THREE.Vector3((p[0] - 150) / S3, (FLOOR - p[1]) / S3, (p[2] || 0) / S3);
     const up = new THREE.Vector3(0, 1, 0), q = new THREE.Quaternion(), d = new THREE.Vector3();
@@ -714,7 +724,7 @@ const FIG3 = (() => {
         }
         while (pool.length > prims.length) group.remove(pool.pop());
         const PR = ex.presaTxt || {pro: 'prona (palmi in giù / in avanti, pollici verso l’interno)', sup: 'supina (palmi in su / verso di te, pollici verso l’esterno)', neu: 'neutra (palmi che si guardano)'}[ex.eq || ex.a !== 'Corpo libero' ? ex.presa : null];   // ex.presaTxt: descrizione su misura (es. braccia lungo i fianchi: «palmi in avanti»)
-        const back = ex.ref && ex.ref.cap ? ex.ref.cap : ex.st === 'inc' ? 'schiena appoggiata alla panca inclinata a ' + (ex.inc || 45) + '° (angolo arancione)' : ex.benchSt === 'ht' ? 'scapole appoggiate al bordo della panca' : ex.st === 'lie' ? 'schiena appoggiata alla panca piana' : (prims.tiltAll > 5 ? 'busto inclinato di circa ' + prims.tiltAll + '° dalla verticale' : 'busto verticale') + ', ' + spineTxt(ex, prims.tiltAll);
+        const back = ex.ref && ex.ref.cap ? ex.ref.cap : ex.st === 'inc' ? 'schiena appoggiata alla panca inclinata a ' + (ex.inc || 45) + '° (angolo arancione)' : ex.benchSt === 'ht' ? 'scapole appoggiate al bordo della panca' : ex.st === 'lie' ? 'schiena appoggiata alla panca piana' : (prims.tiltAll >= 84 && prims.tiltAll <= 96 ? 'busto orizzontale' : prims.tiltAll > 5 ? 'busto inclinato di circa ' + prims.tiltAll + '° dalla verticale' : 'busto verticale') + ', ' + spineTxt(ex, prims.tiltAll);
         cap.innerHTML = '<b>' + esc3((k < .5 ? ex.cap[0] : ex.cap[1]) ?? ex.cap[0] ?? '') + '</b><br>' + (PR ? 'Presa ' + esc3(PR) + ' · ' : '') + esc3(back);
       }
       if (!rigInst) { mM.opacity = .28 + .34 * k; mM.emissiveIntensity = .35 + .5 * k; }

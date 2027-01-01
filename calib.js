@@ -3478,3 +3478,60 @@ Object.entries({'sm-panca':[[152.2,152.2],[80,180]], 'sm-incl':[[157.2,157.2],[5
   const ab = EX.find(e => e.id === 'st-abbraccio-schiena');
   if (ab) { delete ab.lin; Object.assign(ab, {az: .7, arm3: {n: [[[.8, .5, -.25], [-.12, -.62, -.78]], [[.84, .42, -.34], [-.2, -.5, -.84]]], f: [[[.86, .24, .25], [-.2, -.42, .88]], [[.88, .2, .34], [-.3, -.3, .9]]]}, fr: [[0, 0, {t: 180}], [0, 0, {t: 160, cu: 28, nk: 24}]]}); }
 })();
+
+/* ===== v180: spalle da prono, dal reel di Igor Burdin («New year. New shoulders.») =====
+   Sei movimenti numerati nel reel, tutti a pancia in giu' con la fronte su un libro. Il reel non indica ripetizioni: le dosi sono nostre. */
+(() => {
+  const REEL = 'Dal reel di Igor Burdin per la mobilità delle spalle.';
+  const P = {t: 90, h: [140, 206], th: -90, sh: -90, ft: -60, nk: 6}, PP = [[0, 0, P], [0, 0, P]];
+  const ST = o => { if (EX.some(e => e.id === o.id)) return; const s = EX.find(e => e.str && e.sm[0] === o.sm[0]); EX.push(Object.assign({a: 'Corpo libero', str: true, tipo: 'str', g: s && s.g, fin: ['tonificare', 'massa', 'forza'], prio: false, sets: 2, dyn: true, isom: false, st: 'floor', az: .95, ct: [.3, .36, 3.8], cam: {el: .78, alto: true, luce: .66}, blk: [214, 238, 215, 26, '#e8ecf4'], tempo: [1.8, .5, 1.8], fr: PP}, o)); };
+  const LIBRO = 'Sdraiato a pancia in giù, fronte appoggiata su un libro o un cuscino basso, così il collo resta dritto e respiri bene.';
+  /* braccia tese a T: la rotazione passa per "pollici verso la testa" */
+  const T = {n: [[[.06, .02, 1], [.1, .2, .97]], [[.0, -.1, 1], [.2, 0, .98]], [[-.06, -.17, .98], [.1, -.15, .98]]]}, TM = {fist: true, t: [[-.6, .8, 0], [1, .05, 0], [-.35, -.94, 0]], d: [[.05, .06, 1], [.05, -.02, 1], [0, -.12, 1]]};
+  /* mani ferme a terra: gomiti verso i piedi -> gomiti verso il soffitto (calcolati con la mano nello stesso punto) */
+  const M = {n: [[[-.243, .196, .95], [.474, .145, .869]], [[-.163, -.031, .986], [.376, .424, .824]], [[-.014, -.128, .992], [.193, .543, .817]], [[.183, -.128, .975], [-.049, .543, .838]]]}, MM = {t: [[1, 0, -.1]], d: [[.1, .04, 1]]};
+  ST({id: 'st-prono-t-rotazioni', n: 'Rotazioni delle braccia a “T” da prono, insieme', sm: ['spalle', 'postura', 'dorsali'], dose: '8-10 ripetizioni lente', m: 'Deltoidi, trapezio, romboidi', mm: 'cuffia dei rotatori, deltoidi posteriori, trapezio medio e basso, romboidi, dentato anteriore', yq: 'prone T shoulder rotations mobility',
+    arm3: {n: T.n, f: 'm'}, hand3: TM,
+    cap: ['Braccia a “T” sollevate, pollici verso il basso', 'Pollici verso il soffitto, scapole vicine'],
+    set: LIBRO + ' Braccia distese di lato all’altezza delle spalle, staccate da terra.', pos: 'Gomiti distesi ma non bloccati, pugni chiusi con il pollice fuori, collo lungo.',
+    ese: ['Ruota le braccia portando i pollici verso il soffitto e avvicina le scapole.', 'Ruota al contrario, pollici verso il pavimento e poi verso i piedi, e lascia allargare le scapole.', 'Continua lentamente senza appoggiare le mani.'],
+    cue: 'Ruota tutto il braccio dalla spalla, non solo il polso.', why: REEL + ' Muove la spalla in tutta la sua rotazione mentre i muscoli dietro tengono su il braccio.',
+    err: ['Girare solo i polsi', 'Alzare la testa', 'Spalle verso le orecchie', 'Andare veloce']});
+  ST({id: 'st-prono-mani-ferme-alt', ct: [.34, .3, 3.85], n: 'Spalle da prono con le mani ferme a terra, un braccio alla volta', sm: ['spalle', 'dorsali', 'petto'], dose: '8-10 per lato', m: 'Deltoidi, romboidi, trapezio', mm: 'cuffia dei rotatori, deltoidi, pettorali, dentato anteriore e muscoli tra le scapole', yq: 'prone shoulder rotation hands fixed floor alternating',
+    presa: 'pro', arm3: {n: M.n, f: 'alt'}, hand3: MM,
+    cap: ['Un gomito verso i piedi, l’altro verso il soffitto', 'I gomiti si scambiano, le mani restano ferme'],
+    set: LIBRO + ' Braccia larghe all’altezza delle spalle, palmi a terra e dita aperte verso l’esterno.', pos: 'Le mani restano incollate al pavimento per tutto il tempo.',
+    ese: ['Da un lato ruota il gomito verso i piedi e lascialo piegare un poco.', 'Dall’altro lato ruota il gomito verso il soffitto e distendi il braccio.', 'Scambia i due lati lentamente, una spalla sale mentre l’altra scende.'],
+    cue: 'Avvita e svita la spalla: la mano non si sposta mai.', why: REEL + ' Con la mano ferma la rotazione arriva tutta dalla spalla e dalla scapola.',
+    err: ['Far scivolare le mani', 'Alzare la testa', 'Ruotare il bacino per aiutarsi', 'Forzare se la spalla fa male davanti']});
+  ST({id: 'st-prono-testa-schiena', ct: [.38, .3, 3.95], n: 'Mani dalla testa alla schiena da prono (nuotata a gomiti piegati)', sm: ['spalle', 'dorsali', 'postura'], dose: '6-8 ripetizioni lente', m: 'Deltoidi, romboidi, trapezio', mm: 'cuffia dei rotatori, deltoidi, trapezio medio e basso, romboidi, gran rotondo', yq: 'prone swimmers hover shoulder mobility', tempo: [2.6, .6, 2.6],
+    arm3: {n: [[[.42, -.05, .9], [.62, .18, -.76]], [[.16, -.38, .91], [.6, .5, .62]], [[-.06, -.5, .86], [-.15, .6, .79]], [[-.42, -.46, .78], [-.9, .28, .33]], [[-.72, -.36, .6], [-.72, -.02, -.69]], [[-.82, -.32, .47], [-.38, -.22, -.9]]], f: 'm'},
+    hand3: {fist: true, t: [[-.7, .1, -.7], [.7, .2, -.7], [.7, .7, 0], [.1, .75, -.65], [.5, .2, -.85], [.95, 0, -.3]]},
+    cap: ['Mani vicino alla testa, gomiti larghi', 'Mani sulla parte bassa della schiena, pollici verso la testa'],
+    set: LIBRO + ' Mani vicino alla testa, gomiti larghi e sollevati da terra.', pos: 'Braccia sempre staccate dal pavimento, gambe distese, addome attivo.',
+    ese: ['Apri gli avambracci verso l’esterno tenendo alti i gomiti.', 'Fai girare le mani lungo i fianchi e portale sopra la parte bassa della schiena.', 'Fermati un attimo e torna alla testa con lo stesso giro.'],
+    cue: 'Disegna un semicerchio largo: le mani non toccano mai terra.', why: REEL + ' In un solo gesto la spalla passa dalla massima rotazione esterna a quella interna, come per allacciare qualcosa dietro la schiena.',
+    err: ['Appoggiare le mani a terra', 'Strappare per arrivare alla schiena', 'Alzare la testa', 'Trattenere il respiro']});
+  ST({id: 'st-prono-t-rotazioni-alt', n: 'Rotazioni delle braccia a “T” da prono, alternate', sm: ['spalle', 'postura', 'dorsali'], dose: '8-10 per lato', m: 'Deltoidi, trapezio, romboidi', mm: 'cuffia dei rotatori, deltoidi posteriori, trapezio medio e basso, romboidi, dentato anteriore', yq: 'prone T alternating shoulder rotations',
+    arm3: {n: T.n, f: 'alt'}, hand3: TM,
+    cap: ['Un pollice verso il basso, l’altro verso il soffitto', 'Le due braccia si scambiano la rotazione'],
+    set: LIBRO + ' Braccia distese di lato all’altezza delle spalle, staccate da terra.', pos: 'Gomiti distesi ma non bloccati, pugni chiusi con il pollice fuori.',
+    ese: ['Ruota un braccio con il pollice verso il soffitto: la scapola si avvicina alla colonna.', 'Nello stesso momento ruota l’altro con il pollice verso il basso: la scapola si allarga.', 'Scambia i due lati senza abbassare le braccia.'],
+    cue: 'Come se girassi un volante molto largo: un lato va in un verso, l’altro al contrario.', why: REEL + ' Versione alternata: allena le due spalle a muoversi in modo indipendente.',
+    err: ['Ruotare il busto insieme alle braccia', 'Girare solo i polsi', 'Alzare la testa', 'Abbassare le braccia tra una e l’altra']});
+  ST({id: 'st-prono-mani-ferme', ct: [.34, .3, 3.85], n: 'Spalle da prono con le mani ferme a terra, insieme', sm: ['spalle', 'dorsali', 'petto'], dose: '8-10 ripetizioni lente', m: 'Deltoidi, romboidi, trapezio', mm: 'cuffia dei rotatori, deltoidi, pettorali, dentato anteriore e muscoli tra le scapole', yq: 'prone shoulder rotation hands fixed floor',
+    presa: 'pro', arm3: {n: M.n, f: 'm'}, hand3: MM,
+    cap: ['Gomiti verso i piedi, leggermente piegati', 'Gomiti verso il soffitto, braccia distese'],
+    set: LIBRO + ' Braccia larghe all’altezza delle spalle, palmi a terra e dita aperte verso l’esterno.', pos: 'Le mani restano incollate al pavimento per tutto il tempo.',
+    ese: ['Ruota i due gomiti verso i piedi e lasciali piegare un poco.', 'Ruotali verso il soffitto distendendo le braccia: le spalle girano in avanti.', 'Torna indietro con calma e ripeti.'],
+    cue: 'Le mani sono avvitate al pavimento: girano solo le spalle.', why: REEL + ' Come la versione alternata, ma con le due spalle insieme: il busto resta fermo e il movimento è più preciso.',
+    err: ['Far scivolare le mani', 'Alzare la testa', 'Inarcare la schiena', 'Forzare se la spalla fa male davanti']});
+  ST({id: 'st-prono-tergicristallo', ct: [.46, .36, 3.5], n: 'Tergicristallo delle spalle da prono, gomiti a 90°', sm: ['spalle', 'dorsali', 'postura'], dose: '8-10 per lato', m: 'Deltoidi, trapezio, romboidi', mm: 'rotatori esterni e interni della spalla (sottospinato, piccolo rotondo, sottoscapolare), deltoidi posteriori, trapezio, romboidi', yq: 'prone 90 90 shoulder rotation alternating', tempo: [2, .7, 2],
+    arm3: {n: [[[-.06, -.28, .96], [-.97, .2, .1]], [[-.02, -.52, .85], [-.5, .66, .56]], [[.02, -.56, .83], [.25, .72, .64]], [[.04, -.34, .94], [.85, .32, .42]], [[.02, -.14, .99], [.97, -.2, .12]]], f: 'alt'},
+    hand3: {fist: true, t: [[.15, .98, 0], [.6, .7, -.3], [.95, 0, -.3], [.4, -.85, -.1], [-.15, -.98, 0]]},
+    cap: ['Una mano verso i piedi, l’altra verso la testa', 'Le due mani si scambiano, gomiti fermi e alti'],
+    set: LIBRO + ' Gomiti piegati a 90° e all’altezza delle spalle, braccia staccate da terra.', pos: 'I gomiti restano larghi e sollevati, le scapole attive.',
+    ese: ['Porta una mano in avanti verso la testa con il pollice in su.', 'Nello stesso momento porta l’altra mano verso i piedi.', 'Scambia i due lati lentamente, girando intorno ai gomiti.'],
+    cue: 'I gomiti sono il perno: si muovono solo gli avambracci, come due tergicristalli opposti.', why: REEL + ' Allena la rotazione esterna e interna della spalla a 90°, quella che serve nelle spinte sopra la testa e nelle trazioni.',
+    err: ['Abbassare i gomiti', 'Inarcare la schiena per alzare le mani', 'Alzare la testa', 'Slanci']});
+})();
